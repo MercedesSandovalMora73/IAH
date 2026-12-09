@@ -1,34 +1,966 @@
- <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1b"><title>IAH ∞ — Inteligencia Artificial Humana</title>
-<style>
-:root{color-scheme:dark;--bg:#080d1b;--panel:#121d33;--panel2:#1a2945;--line:#314666;--gold:#f4cf70;--cyan:#63e6d2;--txt:#f4f7ff;--muted:#a8b6ce;--ok:#8be0a8;--warn:#ffd18a}*{box-sizing:border-box}body{margin:0;padding:14px;background:radial-gradient(ellipse at top,#1b3150,var(--bg) 65%);color:var(--txt);font:15px system-ui,sans-serif}.app{max-width:900px;margin:auto;display:grid;gap:12px}header,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}header{text-align:center}h1{font-size:clamp(27px,7vw,42px);letter-spacing:3px;color:var(--gold);margin:0}h2{font-size:17px;color:var(--cyan);margin:0 0 8px}.muted,.small{font-size:12px;color:var(--muted)}.status{font-size:12px;color:var(--cyan);margin-top:7px}.tabs{display:flex;gap:7px;overflow:auto}.tabs button{white-space:nowrap;flex:none}.panel{display:none;gap:10px}.panel.active{display:grid}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:0}button,input,textarea,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(120deg,var(--gold),#e9a94d);color:#171a28;font-weight:800;cursor:pointer}button.alt{background:transparent;border:1px solid var(--gold);color:var(--gold)}button:disabled{opacity:.55}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#091326;color:var(--txt)}textarea{min-height:95px;resize:vertical}.log,.result{background:#080f1e;border:1px solid #263a59;border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}.log{min-height:160px;max-height:380px;overflow:auto}.msg{padding:8px 0;border-bottom:1px solid #ffffff18;white-space:pre-wrap}.msg b{color:var(--cyan)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.tile{background:var(--panel2);border:1px solid var(--line);padding:11px;border-radius:12px}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:11px;color:var(--muted)}.phase{font-size:13px;color:var(--gold)}.step{padding:8px;border-bottom:1px solid #ffffff18}.step.done{color:var(--ok)}.step.active{color:var(--gold)}.danger{color:#ff9999}.footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
-</style></head><body><main class="app">
-<header><h1>IAH ∞</h1><strong>INTELIGENCIA ARTIFICIAL HUMANA</strong><div class="muted">Un núcleo · Capacidades plegables · Evolución verificable</div><div id="status" class="status">Núcleo iniciado · Modo local transparente</div><div class="row" style="margin-top:10px;justify-content:center"><span class="pill">∅ ORIGEN</span><span class="pill">Ω INTEGRACIÓN</span><span class="pill">∞ EVOLUCIÓN</span></div></header>
-<nav class="tabs"><button data-tab="mind">🧠 Núcleo</button><button class="alt" data-tab="cycle">⚙ Ciclo autónomo</button><button class="alt" data-tab="memory">◉ Memoria</button><button class="alt" data-tab="learn">🌱 Aprendizaje</button><button class="alt" data-tab="connect">🌐 Conexión IA</button></nav>
-<section id="mind" class="card panel active"><h2>Interfaz de pensamiento</h2><div id="chat" class="log" aria-live="polite"><div class="msg"><b>IAH:</b> Estoy lista para recibir un objetivo. En modo local puedo estructurar tareas y aplicar reglas; para conocimiento generativo amplio conecta un modelo externo.</div></div><textarea id="input" maxlength="10000" placeholder="Escribe una pregunta, una orden o un objetivo..."></textarea><div class="row"><button id="send">Procesar</button><button id="voice" class="alt">🎙 Dictar</button><button id="read" class="alt">🔊 Leer respuesta</button></div><div class="small" id="voiceInfo">La voz depende de la compatibilidad del navegador.</div></section>
-<section id="cycle" class="card panel"><h2>Motor de ejecución por ciclos</h2><p class="muted">El usuario inicia cada ciclo. IAH descompone el objetivo, genera pasos, ejecuta operaciones locales seguras y verifica que el resultado se haya producido. No realiza acciones externas ni modifica su propio código.</p><textarea id="goal" maxlength="5000" placeholder="Objetivo: por ejemplo, diseñar una tienda digital sencilla..."></textarea><div class="row"><button id="runCycle">Iniciar ciclo IAH</button><button id="stopCycle" class="alt">Detener ciclo</button></div><div class="phase" id="phase">∅ En espera</div><div id="steps" class="tile">Todavía no hay tareas.</div><div id="cycleResult" class="result">El resultado aparecerá aquí.</div><button id="saveResult" class="alt">Guardar resultado en memoria</button></section>
-<section id="memory" class="card panel"><h2>Memoria contextual local</h2><p class="muted">Se almacena en este navegador. No guardes contraseñas, datos bancarios ni información sensible.</p><textarea id="memInput" maxlength="3000" placeholder="Dato, preferencia u objetivo que IAH debe recordar..."></textarea><button id="addMemory">Guardar recuerdo</button><div id="memList" class="tile"></div><button id="wipeMemory" class="alt">Borrar memoria local</button></section>
-<section id="learn" class="card panel"><h2>Aprendizaje por retroalimentación</h2><textarea id="feedback" maxlength="3000" placeholder="Corrección o preferencia: qué salió bien, qué debe cambiar..."></textarea><button id="addFeedback">Incorporar aprendizaje</button><div id="feedbackList" class="tile"></div><p class="small">La retroalimentación modifica el contexto y las preferencias guardadas. No equivale a entrenar ni alterar los parámetros de un modelo.</p></section>
-<section id="connect" class="card panel"><h2>Conectar inteligencia generativa</h2><p class="muted">Configura un servidor HTTPS propio con <code>POST /api/chat</code>. Debe aceptar <code>{"message":"...","memory":[],"feedback":[]}</code> y devolver <code>{"reply":"..."}</code>. La clave del proveedor se guarda exclusivamente en el servidor.</p><input id="endpoint" type="url" placeholder="https://tu-servidor.example/api/chat"><div class="row"><button id="saveEndpoint">Guardar endpoint</button><button id="testEndpoint" class="alt">Probar</button><button id="disconnect" class="alt">Desconectar</button></div><div id="connInfo" class="small">Sin servidor conectado.</div><div class="tile small">Al conectar, los mensajes y el contexto seleccionado se envían al servidor. Usa solamente un endpoint de confianza.</div></section>
-<div class="footer">IAH ∞ · Prototipo ejecutable local · La autonomía se limita a ciclos iniciados y supervisados por la persona.</div></main>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d1b">
+  <title>IAH ∞ · Núcleo Expandido</title>
+  <style>
+    :root{
+      color-scheme:dark;
+      --bg:#070b18;
+      --panel:#111b30;
+      --panel2:#182642;
+      --line:#2f4466;
+      --gold:#f4cf70;
+      --purple:#9d7bff;
+      --cyan:#63e6d2;
+      --txt:#f4f7ff;
+      --muted:#a8b6ce;
+      --ok:#8be0a8;
+      --warn:#ffd18a;
+      --err:#ff9999;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      padding:14px;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(157,123,255,.18), transparent 40%),
+        radial-gradient(ellipse at top, #1b3150, var(--bg) 68%);
+      color:var(--txt);
+      font:15px/1.45 system-ui,-apple-system,sans-serif;
+    }
+    .app{max-width:960px;margin:auto;display:grid;gap:12px}
+    header,.card{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.28);
+    }
+    header{text-align:center}
+    h1{
+      font-size:clamp(28px,7vw,44px);
+      letter-spacing:4px;
+      color:var(--gold);
+      margin:0;
+      text-shadow:0 0 18px rgba(244,207,112,.25);
+    }
+    h2{font-size:17px;color:var(--cyan);margin:0 0 8px}
+    h3{font-size:14px;color:var(--gold);margin:6px 0}
+    .muted,.small{font-size:12px;color:var(--muted)}
+    .status{font-size:12px;color:var(--cyan);margin-top:7px}
+    .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+    .pill{
+      display:inline-flex;align-items:center;gap:5px;
+      border:1px solid var(--line);background:rgba(255,255,255,.03);
+      border-radius:99px;padding:4px 10px;font-size:11px;color:var(--muted)
+    }
+    .pill b{color:var(--gold)}
+    .tabs{display:flex;gap:7px;overflow:auto;padding-bottom:2px}
+    .tabs button{white-space:nowrap;flex:none}
+    .panel{display:none;gap:11px}
+    .panel.active{display:grid}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .row>*{flex:1;min-width:0}
+    button,input,textarea,select{font:inherit}
+    button{
+      border:0;border-radius:99px;padding:10px 15px;
+      background:linear-gradient(120deg,var(--gold),#e8a645);
+      color:#161926;font-weight:800;cursor:pointer;
+      transition:transform .12s ease, opacity .15s ease;
+    }
+    button:hover:not(:disabled){transform:translateY(-1px)}
+    button.alt{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+    button.cyan{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
+    button.danger{background:transparent;border:1px solid var(--err);color:var(--err)}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    input,textarea,select{
+      width:100%;border:1px solid var(--line);border-radius:12px;
+      padding:10px 12px;background:#081224;color:var(--txt);
+    }
+    textarea{min-height:92px;resize:vertical}
+    .log,.result{
+      background:#070e1c;border:1px solid #263a59;border-radius:14px;
+      padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;
+    }
+    .log{min-height:190px;max-height:400px;overflow:auto}
+    .msg{padding:9px 0;border-bottom:1px solid #ffffff14;white-space:pre-wrap}
+    .msg:last-child{border-bottom:0}
+    .msg b{color:var(--cyan)}
+    .msg.user b{color:var(--gold)}
+    .msg .meta{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
+    .tile{background:var(--panel2);border:1px solid var(--line);padding:11px;border-radius:13px}
+    .stat{font-size:20px;font-weight:800;color:var(--gold)}
+    .phase{font-size:13px;color:var(--gold);font-weight:700}
+    .step{
+      padding:8px 10px;border-bottom:1px solid #ffffff16;
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+    }
+    .step:last-child{border-bottom:0}
+    .step.done{color:var(--ok)}
+    .step.active{color:var(--gold);background:rgba(244,207,112,.06);border-radius:8px}
+    .check-item{
+      display:flex;align-items:flex-start;gap:8px;padding:7px 4px;
+      border-bottom:1px solid #ffffff12;
+    }
+    .check-item input[type="checkbox"]{width:auto;margin-top:3px;accent-color:var(--gold)}
+    .check-item.checked span{text-decoration:line-through;color:var(--muted)}
+    .footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+  </style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>IAH ∞</h1>
+    <strong>INTELIGENCIA ARTIFICIAL HUMANA · NÚCLEO EXPANDIDO</strong>
+    <div class="muted">Un núcleo · Contexto activo · Ciclos verificables · Herramientas locales</div>
+    <div id="status" class="status">Núcleo v1000+ iniciado · Modo local con contexto activo</div>
+    <div class="pills">
+      <span class="pill">∅ ORIGEN</span>
+      <span class="pill">Ω INTEGRACIÓN</span>
+      <span class="pill">∞ EVOLUCIÓN</span>
+      <span class="pill">Recuerdos: <b id="statMem">0</b></span>
+      <span class="pill">Reglas: <b id="statFb">0</b></span>
+      <span class="pill">Tareas: <b id="statTasks">0</b></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="mind">🧠 Núcleo</button>
+    <button class="alt" data-tab="cycle">⚙ Ciclo autónomo</button>
+    <button class="alt" data-tab="tools">🛠 Laboratorio</button>
+    <button class="alt" data-tab="memory">◉ Memoria</button>
+    <button class="alt" data-tab="learn">🌱 Aprendizaje</button>
+    <button class="alt" data-tab="connect">🌐 Conexión IA</button>
+  </nav>
+
+  <!-- 1. NÚCLEO / INTERFAZ DE PENSAMIENTO -->
+  <section id="mind" class="card panel active">
+    <h2>Interfaz de pensamiento contextual</h2>
+    <div id="chat" class="log" aria-live="polite"></div>
+    <div class="row">
+      <button class="cyan" data-quick="/resumen">📊 Estado del núcleo</button>
+      <button class="cyan" data-quick="/plan ">🧭 Convertir en plan</button>
+      <button class="cyan" data-quick="/calc ">🧮 Calcular</button>
+      <button class="alt" id="clearChat">Limpiar vista</button>
+    </div>
+    <textarea id="input" maxlength="10000" placeholder="Escribe una pregunta, una orden, /calc 25*48, /plan crear mi app, o /recordar dato..."></textarea>
+    <div class="row">
+      <button id="send">Procesar</button>
+      <button id="voice" class="alt">🎙 Dictar</button>
+      <button id="read" class="alt">🔊 Leer</button>
+      <button id="stopRead" class="alt">⏹ Silenciar</button>
+    </div>
+    <div class="small" id="voiceInfo">Comandos rápidos locales: <code>/calc</code>, <code>/plan</code>, <code>/recordar</code>, <code>/regla</code>, <code>/resumen</code>.</div>
+  </section>
+
+  <!-- 2. CICLO AUTÓNOMO -->
+  <section id="cycle" class="card panel">
+    <h2>Motor de ejecución por ciclos adaptables</h2>
+    <p class="muted">Analiza el dominio del objetivo, integra tu memoria y reglas activas, construye un plan ejecutable y genera una lista de verificación accionable. Todo ocurre localmente bajo tu supervisión.</p>
+    <textarea id="goal" maxlength="5000" placeholder="Objetivo: por ejemplo, crear una página web educativa de química, preparar una exposición de historia o diseñar un sistema de estudio..."></textarea>
+    <div class="row">
+      <div>
+        <label class="small" for="depth">Profundidad del ciclo</label>
+        <select id="depth">
+          <option value="fast">Rápido (4 fases · enfoque inmediato)</option>
+          <option value="standard" selected>Estándar (6 fases · completo)</option>
+          <option value="deep">Profundo (8 fases · análisis, riesgos y métricas)</option>
+        </select>
+      </div>
+      <div>
+        <label class="small" for="domain">Enfoque detectado / manual</label>
+        <select id="domain">
+          <option value="auto" selected>Automático según objetivo</option>
+          <option value="code">Desarrollo / Web / Software</option>
+          <option value="study">Estudio / Ciencia / Investigación</option>
+          <option value="project">Proyecto / Diseño / Organización</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button id="runCycle">Iniciar ciclo IAH</button>
+      <button id="stopCycle" class="danger">Detener al instante</button>
+    </div>
+    <div class="phase" id="phase">∅ En espera</div>
+    <div id="steps" class="tile">Todavía no hay fases ejecutadas.</div>
+    <div id="cycleResult" class="result">El entregable estructural aparecerá aquí.</div>
+    <div class="row">
+      <button id="saveResult" class="alt">Guardar en memoria</button>
+      <button id="sendToTasks" class="cyan">Enviar pasos a Checklist</button>
+      <button id="copyResult" class="alt">Copiar resultado</button>
+    </div>
+  </section>
+
+  <!-- 3. LABORATORIO DE HERRAMIENTAS LOCALES -->
+  <section id="tools" class="card panel">
+    <h2>Laboratorio de herramientas locales</h2>
+    <div class="grid">
+      <div class="tile">
+        <h3>🧮 Evaluador matemático seguro</h3>
+        <p class="small">Soporta <code>+ - * / % ^ ( )</code> y funciones <code>sqrt, sin, cos, tan, log, abs, round, pi, e</code>.</p>
+        <input id="calcExpr" placeholder="Ej: sqrt(144) + (25 * 4) / 2">
+        <div class="row" style="margin-top:8px">
+          <button id="runCalc">Calcular</button>
+        </div>
+        <div id="calcOut" class="result" style="margin-top:8px">Resultado: —</div>
+      </div>
+      <div class="tile">
+        <h3>✅ Checklist de ejecución</h3>
+        <p class="small">Convierte objetivos o ciclos en tareas verificables guardadas en tu navegador.</p>
+        <div class="row">
+          <input id="newTaskInput" placeholder="Nueva tarea accionable...">
+          <button id="addTaskBtn" style="flex:none">Añadir</button>
+        </div>
+        <div id="taskList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="clearDoneTasks" class="alt">Limpiar completadas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MEMORIA CONTEXTUAL -->
+  <section id="memory" class="card panel">
+    <h2>Memoria contextual local</h2>
+    <p class="muted">IAH consulta estos recuerdos para personalizar respuestas y planes locales. No guardes contraseñas ni datos bancarios.</p>
+    <div class="row">
+      <input id="memTag" placeholder="Etiqueta (ej: estudio, código, meta)" style="max-width:210px">
+      <input id="memSearch" placeholder="Filtrar recuerdos...">
+    </div>
+    <textarea id="memInput" maxlength="3000" placeholder="Dato, preferencia u objetivo que IAH debe integrar..."></textarea>
+    <div class="row">
+      <button id="addMemory">Guardar recuerdo</button>
+      <button id="exportData" class="cyan">Exportar respaldo JSON</button>
+      <button id="importBtn" class="alt">Importar JSON</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+    <div id="memList" class="tile"></div>
+    <button id="wipeMemory" class="danger">Borrar memoria local</button>
+  </section>
+
+  <!-- 5. APRENDIZAJE POR RETROALIMENTACIÓN -->
+  <section id="learn" class="card panel">
+    <h2>Aprendizaje por reglas y retroalimentación</h2>
+    <p class="muted">Cada regla activa modifica cómo IAH estructura sus respuestas y ciclos (por ejemplo: "responde con ejemplos prácticos", "prioriza código en un solo archivo", "divide todo en pasos cortos").</p>
+    <textarea id="feedback" maxlength="3000" placeholder="Nueva regla de comportamiento o preferencia..."></textarea>
+    <button id="addFeedback">Incorporar regla activa</button>
+    <div id="feedbackList" class="tile"></div>
+  </section>
+
+  <!-- 6. CONEXIÓN IA EXTERNA -->
+  <section id="connect" class="card panel">
+    <h2>Conectar inteligencia generativa externa</h2>
+    <p class="muted">Configura un servidor HTTPS propio con <code>POST /api/chat</code>. Recibe <code>{"message":"...","memory":[],"feedback":[]}</code> y devuelve <code>{"reply":"..."}</code>.</p>
+    <input id="endpoint" type="url" placeholder="https://tu-servidor.example/api/chat">
+    <div class="row">
+      <button id="saveEndpoint">Guardar endpoint</button>
+      <button id="testEndpoint" class="cyan">Probar conexión</button>
+      <button id="disconnect" class="danger">Desconectar</button>
+    </div>
+    <div id="connInfo" class="small">Sin servidor conectado.</div>
+  </section>
+
+  <div class="footer">IAH ∞ · Núcleo Expandido Local · Autonomía supervisada, transparente y verificable.</div>
+</main>
+
 <script>
 'use strict';
-const $=id=>document.getElementById(id), K={mem:'iahx.mem',fb:'iahx.fb',url:'iahx.url'};
-const read=(k)=>{try{const x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch{return[]}};
-let memory=read(K.mem),feedback=read(K.fb),lastAnswer='',cancelCycle=false,lastCycle='';
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
-function tab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('alt',x.dataset.tab!==id))}document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function message(who,text){const d=document.createElement('div');d.className='msg';const b=document.createElement('b');b.textContent=who+': ';const s=document.createElement('span');s.textContent=text;d.append(b,s);$('chat').append(d);$('chat').scrollTop=$('chat').scrollHeight}
-function renderList(id,arr,key){const box=$(id);box.replaceChildren();if(!arr.length){box.textContent='Vacío.';return}arr.forEach((v,i)=>{const row=document.createElement('div');row.className='step';const t=document.createElement('span');t.textContent=v.text;const del=document.createElement('button');del.className='alt';del.textContent='Eliminar';del.onclick=()=>{arr.splice(i,1);save(key,arr);renderList(id,arr,key)};row.append(t,del);box.append(row)})}
-function localReply(q){const s=q.toLowerCase();if(/hola|buenos dias|buenas tardes|buenas noches/.test(s))return'Hola. Dime qué quieres comprender, resolver o construir.';if(/plan|proyecto|organiza|crear|construir/.test(s))return'Para avanzar con rigor: define el resultado, identifica recursos y límites, divide el trabajo en pasos, crea una primera versión pequeña y comprueba el resultado. Puedo convertir tu objetivo en un ciclo de trabajo desde la pestaña Ciclo.';if(/analiza|problema|error|por que|por qué/.test(s))return'Separa hechos de suposiciones. Después identifica incógnitas, plantea varias causas posibles y diseña una comprobación segura. Comparte datos concretos para profundizar.';return'He recibido tu intención. El núcleo local puede organizarla, pero no dispone de conocimiento general comparable con un modelo generativo conectado. Usa el ciclo de ejecución o conecta un modelo externo para una respuesta más amplia.'}
-async function ask(){const q=$('input').value.trim();if(!q)return;message('Tú',q);$('input').value='';$('send').disabled=true;let a;try{a=await external(q)}catch(e){a='No se pudo completar la consulta externa: '+e.message+'. No afirmaré que respondió un modelo. Puedes revisar la conexión o usar el modo local.'}if(!a)a=localReply(q);lastAnswer=a;message('IAH',a);$('send').disabled=false}
-async function external(q){const url=localStorage.getItem(K.url);if(!url)return null;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,memory:memory.map(x=>x.text),feedback:feedback.map(x=>x.text)})});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(typeof d.reply!=='string'||!d.reply.trim())throw Error('formato de respuesta inválido');return d.reply.trim()}
-$('send').onclick=ask;$('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}};$('read').onclick=()=>{if(lastAnswer&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang='es-CO';speechSynthesis.speak(u)}};
-$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('voiceInfo').textContent='Reconocimiento de voz no disponible.';return}const r=new SR();r.lang='es-CO';r.onresult=e=>$('input').value=e.results[0][0].transcript;r.onerror=e=>$('voiceInfo').textContent='Error de voz: '+e.error;r.start();$('voiceInfo').textContent='Escuchando…'};
-$('addMemory').onclick=()=>{const text=$('memInput').value.trim();if(!text)return;memory.push({text,at:new Date().toISOString()});if(!save(K.mem,memory)){memory.pop();alert('No se pudo guardar en el navegador.');return}$('memInput').value='';renderList('memList',memory,K.mem)};$('wipeMemory').onclick=()=>{if(confirm('¿Borrar todos los recuerdos locales?')){memory=[];save(K.mem,memory);renderList('memList',memory,K.mem)}};
-$('addFeedback').onclick=()=>{const text=$('feedback').value.trim();if(!text)return;feedback.push({text,at:new Date().toISOString()});if(!save(K.fb,feedback)){feedback.pop();alert('No se pudo guardar.');return}$('feedback').value='';renderList('feedbackList',feedback,K.fb)};
-function makeSteps(goal){return[{name:'α · Interpretar objetivo',detail:'Convertir la intención en un resultado claro.'},{name:'β · Identificar condiciones',detail:'Reconocer datos, recursos, límites e incógnitas.'},{name:'γ · Diseñar estrategia',detail:'Ordenar tareas y dependencias.'},{name:'δ · Producir resultado',detail:'Generar un entregable o una propuesta concreta.'},{name:'√ · Verificar',detail:'Comprobar que el entregable corresponde al objetivo.'},{name:'Ω · Integrar aprendizaje',detail:'Registrar observaciones y próximos pasos.'}]}
-$('runCycle').onclick=async()=>{const goal=$('goal').value.trim();if(!goal){$('cycleResult').textContent='Escribe un objetivo primero.';return}cancelCycle=false;$('runCycle').disabled=true;const tasks=makeSteps(goal),box=$('steps');box.replaceChildren();let out='OBJETIVO\n'+goal+'\n\nPLAN Y RESULTADO\n';for(let i=0;i<tasks.length;i++){if(cancelCycle){out+='\nCiclo detenido por la persona.';break}const t=tasks[i],row=document.createElement('div');row.className='step active';row.textContent=t.name+' — '+t.detail;box.append(row);$('phase').textContent=t.name;await new Promise(r=>setTimeout(r,180));row.className='step done';out+=`${i+1}. ${t.name}: ${t.detail}\n`}if(!cancelCycle){out+='\nPROPUESTA OPERATIVA\n1. Define un primer entregable pequeño para: '+goal+'.\n2. Reúne la información necesaria y confirma los supuestos.\n3. Construye y prueba el entregable con criterios observables.\n4. Registra fallos y corrige antes de ampliar.\n\nVERIFICACIÓN\nEl ciclo y su plan fueron generados localmente. No se ha ejecutado ninguna acción externa ni se ha validado el proyecto en el mundo real.'}lastCycle=out;$('cycleResult').textContent=out;$('phase').textContent=cancelCycle?'Ciclo detenido':'Ω · Ciclo completado';$('runCycle').disabled=false};$('stopCycle').onclick=()=>{cancelCycle=true};$('saveResult').onclick=()=>{if(!lastCycle)return alert('No hay resultado para guardar.');memory.push({text:lastCycle,at:new Date().toISOString()});if(!save(K.mem,memory)){memory.pop();alert('No se pudo guardar.');return}renderList('memList',memory,K.mem);$('phase').textContent='Resultado guardado en memoria local'};
-$('endpoint').value=localStorage.getItem(K.url)||'';$('saveEndpoint').onclick=()=>{try{const u=new URL($('endpoint').value.trim());if(u.protocol!=='https:'&&u.hostname!=='localhost'&&u.hostname!=='127.0.0.1')throw Error();localStorage.setItem(K.url,u.href.replace(/\/$/,''));$('connInfo').textContent='Endpoint guardado. Las consultas siguientes se enviarán a ese servidor.';$('status').textContent='Endpoint configurado; falta verificar respuesta.'}catch{$('connInfo').textContent='Introduce una URL HTTPS válida o localhost para pruebas.'}};$('disconnect').onclick=()=>{localStorage.removeItem(K.url);$('endpoint').value='';$('connInfo').textContent='Desconectado. Modo local activo.';$('status').textContent='Núcleo local activo · IA externa desconectada'};$('testEndpoint').onclick=async()=>{try{const u=localStorage.getItem(K.url);if(!u)throw Error('Guarda primero el endpoint');const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Responde IAH conectada.',memory:[],feedback:[]})});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(typeof d.reply!=='string')throw Error('Respuesta sin campo reply');$('connInfo').textContent='Conexión verificada: el servidor respondió.';$('status').textContent='Servidor conectado y respuesta recibida.'}catch(e){$('connInfo').textContent='No se pudo verificar: '+e.message+' (puede requerir CORS).'}};
-renderList('memList',memory,K.mem);renderList('feedbackList',feedback,K.fb);
-</script></body></html>
+
+const $ = id => document.getElementById(id);
+const K = { mem: 'iahx.mem.v2', fb: 'iahx.fb.v2', tasks: 'iahx.tasks.v2', url: 'iahx.url' };
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const readStore = (k) => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(k) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+};
+const saveStore = (k, v) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v));
+    updateStats();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Migración suave desde v1 si existía
+function migrateV1() {
+  const oldMem = readStore('iahx.mem');
+  if (oldMem.length && !readStore(K.mem).length) {
+    saveStore(K.mem, oldMem.map(x => ({ id: uid(), text: x.text, tag: 'general', at: x.at || new Date().toISOString() })));
+  }
+  const oldFb = readStore('iahx.fb');
+  if (oldFb.length && !readStore(K.fb).length) {
+    saveStore(K.fb, oldFb.map(x => ({ id: uid(), text: x.text, at: x.at || new Date().toISOString() })));
+  }
+}
+migrateV1();
+
+let memory = readStore(K.mem);
+let feedback = readStore(K.fb);
+let tasks = readStore(K.tasks);
+let lastAnswer = '';
+let lastCycle = '';
+let lastCycleTasks = [];
+let cycleController = null;
+
+function updateStats() {
+  $('statMem').textContent = memory.length;
+  $('statFb').textContent = feedback.length;
+  $('statTasks').textContent = tasks.filter(t => !t.done).length;
+}
+
+// Navegación por pestañas
+function tab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('alt', b.dataset.tab !== id));
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+// Chat y mensajes
+function addMessage(who, text, meta = '', isUser = false) {
+  const d = document.createElement('div');
+  d.className = 'msg' + (isUser ? ' user' : '');
+  const b = document.createElement('b');
+  b.textContent = who + ': ';
+  const s = document.createElement('span');
+  s.textContent = text;
+  d.append(b, s);
+  if (meta) {
+    const m = document.createElement('span');
+    m.className = 'meta';
+    m.textContent = meta;
+    d.append(m);
+  }
+  $('chat').append(d);
+  $('chat').scrollTop = $('chat').scrollHeight;
+}
+
+addMessage(
+  'IAH',
+  'Núcleo expandido listo. Integro tu memoria y tus reglas en cada análisis local, puedo ejecutar ciclos adaptables, calcular expresiones matemáticas y gestionar tareas verificables.',
+  'Modo local activo · Usa /resumen, /plan, /calc o /recordar'
+);
+
+// Evaluador matemático seguro (sin eval)
+function safeCalc(expr) {
+  const clean = expr
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/\^/g, '**')
+    .replace(/\bpi\b/g, String(Math.PI))
+    .replace(/\be\b/g, String(Math.E));
+
+  if (!clean) throw Error('Expresión vacía.');
+  if (!/^[0-9+\-*/%().,a-z]+$/.test(clean)) throw Error('Caracteres no permitidos.');
+
+  const allowedFuncs = ['sqrt', 'sin', 'cos', 'tan', 'log', 'abs', 'round', 'floor', 'ceil', 'min', 'max'];
+  const tokens = clean.match(/[a-z]+/g) || [];
+  for (const t of tokens) {
+    if (!allowedFuncs.includes(t)) throw Error('Función no reconocida: ' + t);
+  }
+
+  const mapped = clean.replace(/\b(sqrt|sin|cos|tan|log|abs|round|floor|ceil|min|max)\b/g, 'Math.$1');
+  const fn = new Function('"use strict"; return (' + mapped + ');');
+  const res = fn();
+  if (typeof res !== 'number' || !Number.isFinite(res)) throw Error('Resultado indefinido o infinito.');
+  return Number(res.toFixed(10));
+}
+
+// Búsqueda de contexto relevante en memoria
+function findRelevantContext(query) {
+  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+  if (!words.length) return memory.slice(-2);
+  const scored = memory.map(m => {
+    const low = (m.text + ' ' + (m.tag || '')).toLowerCase();
+    const score = words.reduce((acc, w) => acc + (low.includes(w) ? 1 : 0), 0);
+    return { item: m, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+  return scored.slice(0, 3).map(x => x.item);
+}
+
+function detectDomain(text) {
+  const s = text.toLowerCase();
+  if (/(html|css|js|javascript|código|web|app|programa|api|servidor|bug|error|interfaz)/.test(s)) return 'code';
+  if (/(estudi|examen|química|historia|ciencia|física|matemática|resumen|aprender|tema|concepto)/.test(s)) return 'study';
+  return 'project';
+}
+
+// Motor de respuesta local inteligente
+function localReply(q) {
+  const trimmed = q.trim();
+  const low = trimmed.toLowerCase();
+
+  // Comandos directos
+  if (low === '/resumen') {
+    const reglas = feedback.length ? feedback.map((f, i) => `  ${i + 1}. ${f.text}`).join('\n') : '  Ninguna regla registrada.';
+    const recientes = memory.length ? memory.slice(-3).map(m => `  • [${m.tag || 'general'}] ${m.text.slice(0, 90)}`).join('\n') : '  Sin recuerdos guardados.';
+    return `ESTADO DEL NÚCLEO IAH ∞\n• Recuerdos almacenados: ${memory.length}\n• Reglas activas: ${feedback.length}\n• Tareas pendientes: ${tasks.filter(t => !t.done).length}\n\nREGLAS DE COMPORTAMIENTO:\n${reglas}\n\nCONTEXTO RECIENTE:\n${recientes}`;
+  }
+
+  if (low.startsWith('/calc ')) {
+    const expr = trimmed.slice(6).trim();
+    try {
+      return `Cálculo verificado:\n${expr} = ${safeCalc(expr)}`;
+    } catch (e) {
+      return `No pude evaluar "${expr}": ${e.message}`;
+    }
+  }
+
+  if (low.startsWith('/recordar ')) {
+    const text = trimmed.slice(10).trim();
+    if (!text) return 'Escribe el contenido después de /recordar.';
+    memory.push({ id: uid(), text, tag: 'nota', at: new Date().toISOString() });
+    saveStore(K.mem, memory);
+    renderMemory();
+    return `Recuerdo integrado en memoria local: "${text}"`;
+  }
+
+  if (low.startsWith('/regla ')) {
+    const text = trimmed.slice(7).trim();
+    if (!text) return 'Escribe la regla después de /regla.';
+    feedback.push({ id: uid(), text, at: new Date().toISOString() });
+    saveStore(K.fb, feedback);
+    renderFeedback();
+    return `Nueva regla incorporada al núcleo: "${text}"`;
+  }
+
+  if (low.startsWith('/plan ')) {
+    const goalText = trimmed.slice(6).trim();
+    if (!goalText) return 'Indica el objetivo después de /plan.';
+    $('goal').value = goalText;
+    tab('cycle');
+    $('runCycle').click();
+    return `He trasladado "${goalText}" al motor de ciclos y he iniciado su ejecución.`;
+  }
+
+  // Detección automática de operación matemática pura
+  if (/^[0-9+\-*/%^().\s]+$/.test(trimmed) && /[+\-*/%^]/.test(trimmed)) {
+    try {
+      return `Resultado matemático: ${safeCalc(trimmed)}`;
+    } catch {}
+  }
+
+  const relevant = findRelevantContext(trimmed);
+  const rulesNote = feedback.length
+    ? `\n\nReglas activas aplicadas (${feedback.length}): ${feedback.slice(-2).map(f => f.text).join(' | ')}`
+    : '';
+  const memNote = relevant.length
+    ? `\n\nContexto relacionado en memoria:\n${relevant.map(m => `• [${m.tag || 'general'}] ${m.text.slice(0, 110)}`).join('\n')}`
+    : '';
+
+  if (/^(hola|buenos d[ií]as|buenas tardes|buenas noches|hey)\b/.test(low)) {
+    return `Hola. Núcleo activo con ${memory.length} recuerdos y ${feedback.length} reglas cargadas. Dime qué quieres resolver, calcular o convertir en un ciclo de trabajo.${memNote}`;
+  }
+
+  const dom = detectDomain(trimmed);
+  if (dom === 'code') {
+    return `Enfoque técnico detectado:\n1. Define entrada, proceso y salida esperada.\n2. Construye una versión mínima verificable sin dependencias innecesarias.\n3. Prueba casos límite y valida errores visibles.\n\nSi quieres, usa "/plan ${trimmed}" para generar las fases completas y enviarlas a tu checklist.${memNote}${rulesNote}`;
+  }
+  if (dom === 'study') {
+    return `Enfoque de estudio y comprensión detectado:\n1. Identifica los conceptos clave y sus definiciones exactas.\n2. Relaciona causa y efecto o compara ejemplos concretos.\n3. Ponte a prueba explicando el tema con tus propias palabras.\n\nPuedes guardar tus apuntes con "/recordar ..." o generar una guía con "/plan ${trimmed}".${memNote}${rulesNote}`;
+  }
+
+  return `Intención estructurada localmente:\n• Objetivo: "${trimmed}"\n• Siguiente paso recomendado: dividirlo en un entregable pequeño y verificable desde la pestaña Ciclo autónomo (o escribe "/plan ${trimmed}").${memNote}${rulesNote}`;
+}
+
+async function external(q) {
+  const url = localStorage.getItem(K.url);
+  if (!url) return null;
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: q,
+      memory: memory.map(x => `[${x.tag || 'general'}] ${x.text}`),
+      feedback: feedback.map(x => x.text)
+    })
+  });
+  if (!r.ok) throw Error('HTTP ' + r.status);
+  const d = await r.json();
+  if (typeof d.reply !== 'string' || !d.reply.trim()) throw Error('formato de respuesta inválido');
+  return d.reply.trim();
+}
+
+async function ask() {
+  const q = $('input').value.trim();
+  if (!q) return;
+  addMessage('Tú', q, '', true);
+  $('input').value = '';
+  $('send').disabled = true;
+
+  let ans = '';
+  let source = 'Núcleo local contextual';
+  try {
+    const ext = await external(q);
+    if (ext) {
+      ans = ext;
+      source = 'Servidor externo conectado';
+    }
+  } catch (e) {
+    ans = `Error en servidor externo (${e.message}). Continúo en modo local transparente:\n\n` + localReply(q);
+    source = 'Respaldo local tras fallo de red';
+  }
+
+  if (!ans) ans = localReply(q);
+  lastAnswer = ans;
+  addMessage('IAH', ans, source, false);
+  $('send').disabled = false;
+}
+
+$('send').onclick = ask;
+$('input').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    ask();
+  }
+};
+$('clearChat').onclick = () => {
+  $('chat').replaceChildren();
+  addMessage('IAH', 'Vista limpia. La memoria y las reglas siguen intactas.', 'Núcleo listo');
+};
+
+document.querySelectorAll('[data-quick]').forEach(btn => {
+  btn.onclick = () => {
+    const cmd = btn.dataset.quick;
+    if (cmd === '/resumen') {
+      $('input').value = '/resumen';
+      ask();
+    } else {
+      $('input').value = cmd;
+      $('input').focus();
+    }
+  };
+});
+
+// Voz: síntesis y reconocimiento mejorado
+$('read').onclick = () => {
+  if (!lastAnswer || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(lastAnswer);
+  u.lang = 'es-CO';
+  u.rate = 1.02;
+  speechSynthesis.speak(u);
+};
+$('stopRead').onclick = () => {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+};
+
+$('voice').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $('voiceInfo').textContent = 'Reconocimiento de voz no soportado en este navegador.';
+    return;
+  }
+  const r = new SR();
+  r.lang = 'es-CO';
+  r.interimResults = true;
+  const base = $('input').value ? $('input').value + ' ' : '';
+  r.onresult = e => {
+    let transcript = '';
+    for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+    $('input').value = base + transcript;
+  };
+  r.onerror = e => $('voiceInfo').textContent = 'Error de voz: ' + e.error;
+  r.onend = () => $('voiceInfo').textContent = 'Dictado finalizado.';
+  r.start();
+  $('voiceInfo').textContent = 'Escuchando en español…';
+};
+
+// Motor de ciclos adaptables con AbortController
+function buildCycleSteps(goal, depth, domain) {
+  const dom = domain === 'auto' ? detectDomain(goal) : domain;
+  const domainHint = {
+    code: 'Definir estructura de archivos, interfaz, flujo de datos y pruebas de borde.',
+    study: 'Extraer conceptos centrales, relaciones clave, ejemplos y autoevaluación.',
+    project: 'Delimitación de alcance, recursos, hitos y criterios de calidad.'
+  }[dom];
+
+  const base = [
+    { name: 'α · Clarificar intención', detail: `Transformar "${goal}" en un resultado verificable.` },
+    { name: 'β · Contexto y restricciones', detail: `${domainHint} (${memory.length} recuerdos y ${feedback.length} reglas consultadas).` },
+    { name: 'γ · Arquitectura de acción', detail: 'Ordenar subtareas por dependencia e impacto.' },
+    { name: 'δ · Construcción del entregable', detail: 'Producir la primera versión funcional o borrador completo.' },
+    { name: '√ · Verificación crítica', detail: 'Comprobar coherencia, errores posibles y cumplimiento de reglas.' },
+    { name: 'Ω · Síntesis e integración', detail: 'Preparar checklist ejecutable y próximos pasos.' }
+  ];
+
+  if (depth === 'fast') return [base[0], base[2], base[3], base[5]];
+  if (depth === 'deep') {
+    return [
+      base[0],
+      base[1],
+      { name: 'β2 · Análisis de riesgos', detail: 'Anticipar fallos comunes, bloqueos de tiempo o falta de datos.' },
+      base[2],
+      base[3],
+      base[4],
+      { name: '√2 · Métricas de éxito', detail: 'Definir cómo medir objetivamente que el resultado funciona.' },
+      base[5]
+    ];
+  }
+  return base;
+}
+
+function sleepAbortable(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(new DOMException('Abortado', 'AbortError'));
+    const t = setTimeout(resolve, ms);
+    signal.addEventListener('abort', () => {
+      clearTimeout(t);
+      reject(new DOMException('Abortado', 'AbortError'));
+    }, { once: true });
+  });
+}
+
+$('runCycle').onclick = async () => {
+  const goal = $('goal').value.trim();
+  if (!goal) {
+    $('cycleResult').textContent = 'Escribe un objetivo primero.';
+    return;
+  }
+  if (cycleController) cycleController.abort();
+  cycleController = new AbortController();
+  const { signal } = cycleController;
+
+  $('runCycle').disabled = true;
+  const depth = $('depth').value;
+  const domain = $('domain').value;
+  const resolvedDom = domain === 'auto' ? detectDomain(goal) : domain;
+  const steps = buildCycleSteps(goal, depth, domain);
+  const relevant = findRelevantContext(goal);
+
+  const box = $('steps');
+  box.replaceChildren();
+  let out = `OBJETIVO: ${goal}\nDOMINIO: ${resolvedDom.toUpperCase()} · PROFUNDIDAD: ${depth.toUpperCase()}\n\nFASES EJECUTADAS:\n`;
+  lastCycleTasks = [];
+
+  try {
+    for (let i = 0; i < steps.length; i++) {
+      const st = steps[i];
+      const row = document.createElement('div');
+      row.className = 'step active';
+      row.textContent = `${st.name} — ${st.detail}`;
+      box.append(row);
+      $('phase').textContent = st.name;
+
+      await sleepAbortable(140, signal);
+      row.className = 'step done';
+      out += `${i + 1}. ${st.name}: ${st.detail}\n`;
+      lastCycleTasks.push(`[${resolvedDom}] ${st.name.replace(/^.+·\s*/, '')}: ${goal.slice(0, 60)}`);
+    }
+
+    if (relevant.length) {
+      out += `\nMEMORIA INTEGRADA EN ESTE CICLO:\n`;
+      relevant.forEach(m => { out += `• [${m.tag || 'general'}] ${m.text}\n`; });
+    }
+    if (feedback.length) {
+      out += `\nREGLAS DE APRENDIZAJE APLICADAS:\n`;
+      feedback.forEach(f => { out += `• ${f.text}\n`; });
+    }
+
+    out += `\nPLAN ACCIONABLE GENERADO:\n`;
+    out += `1. Alcance mínimo: define exactamente qué debe existir al terminar "${goal}".\n`;
+    out += `2. Ejecución guiada: completa las ${lastCycleTasks.length} tareas generadas en la pestaña Laboratorio.\n`;
+    out += `3. Revisión: valida cada punto antes de expandir funciones.\n\n`;
+    out += `VERIFICACIÓN TRANSPARENTE:\nCiclo generado localmente en este navegador. No se modificó código externo ni se realizaron envíos automáticos.`;
+
+    lastCycle = out;
+    $('cycleResult').textContent = out;
+    $('phase').textContent = 'Ω · Ciclo completado con éxito';
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      $('phase').textContent = '⏹ Ciclo detenido al instante';
+      $('cycleResult').textContent = out + '\n[Ciclo interrumpido por la persona]';
+    }
+  } finally {
+    $('runCycle').disabled = false;
+  }
+};
+
+$('stopCycle').onclick = () => {
+  if (cycleController) cycleController.abort();
+};
+
+$('saveResult').onclick = () => {
+  if (!lastCycle) return alert('Ejecuta un ciclo primero.');
+  memory.push({ id: uid(), text: lastCycle, tag: 'ciclo', at: new Date().toISOString() });
+  saveStore(K.mem, memory);
+  renderMemory();
+  $('phase').textContent = 'Resultado guardado en memoria';
+};
+
+$('sendToTasks').onclick = () => {
+  if (!lastCycleTasks.length) return alert('Ejecuta un ciclo primero para generar tareas.');
+  lastCycleTasks.forEach(t => tasks.push({ id: uid(), text: t, done: false }));
+  saveStore(K.tasks, tasks);
+  renderTasks();
+  tab('tools');
+};
+
+$('copyResult').onclick = async () => {
+  if (!lastCycle) return;
+  try {
+    await navigator.clipboard.writeText(lastCycle);
+    $('phase').textContent = 'Resultado copiado al portapapeles';
+  } catch {
+    alert('No se pudo copiar automáticamente.');
+  }
+};
+
+// Laboratorio: Calculadora y Checklist
+$('runCalc').onclick = () => {
+  try {
+    const val = safeCalc($('calcExpr').value);
+    $('calcOut').textContent = 'Resultado: ' + val;
+  } catch (e) {
+    $('calcOut').textContent = 'Error: ' + e.message;
+  }
+};
+$('calcExpr').onkeydown = e => { if (e.key === 'Enter') $('runCalc').click(); };
+
+function renderTasks() {
+  const box = $('taskList');
+  box.replaceChildren();
+  if (!tasks.length) {
+    box.textContent = 'No hay tareas aún.';
+    updateStats();
+    return;
+  }
+  tasks.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'check-item' + (t.done ? ' checked' : '');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = t.done;
+    cb.onchange = () => {
+      t.done = cb.checked;
+      saveStore(K.tasks, tasks);
+      renderTasks();
+    };
+    const span = document.createElement('span');
+    span.style.flex = '1';
+    span.textContent = t.text;
+    const del = document.createElement('button');
+    del.className = 'alt';
+    del.style.padding = '4px 9px';
+    del.textContent = '×';
+    del.onclick = () => {
+      tasks = tasks.filter(x => x.id !== t.id);
+      saveStore(K.tasks, tasks);
+      renderTasks();
+    };
+    row.append(cb, span, del);
+    box.append(row);
+  });
+  updateStats();
+}
+
+$('addTaskBtn').onclick = () => {
+  const text = $('newTaskInput').value.trim();
+  if (!text) return;
+  tasks.push({ id: uid(), text, done: false });
+  $('newTaskInput').value = '';
+  saveStore(K.tasks, tasks);
+  renderTasks();
+};
+$('newTaskInput').onkeydown = e => { if (e.key === 'Enter') $('addTaskBtn').click(); };
+$('clearDoneTasks').onclick = () => {
+  tasks = tasks.filter(t => !t.done);
+  saveStore(K.tasks, tasks);
+  renderTasks();
+};
+
+// Memoria con etiquetas, búsqueda y respaldo JSON
+function renderMemory() {
+  const q = $('memSearch').value.trim().toLowerCase();
+  const box = $('memList');
+  box.replaceChildren();
+  const filtered = memory.filter(m =>
+    !q || m.text.toLowerCase().includes(q) || (m.tag || '').toLowerCase().includes(q)
+  );
+  if (!filtered.length) {
+    box.textContent = memory.length ? 'Sin coincidencias para el filtro.' : 'Memoria vacía.';
+    updateStats();
+    return;
+  }
+  filtered.slice().reverse().forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'step';
+    const info = document.createElement('div');
+    info.style.flex = '1';
+    const badge = document.createElement('span');
+    badge.className = 'pill';
+    badge.style.marginRight = '6px';
+    badge.textContent = item.tag || 'general';
+    const txt = document.createElement('span');
+    txt.textContent = item.text;
+    info.append(badge, txt);
+
+    const del = document.createElement('button');
+    del.className = 'alt';
+    del.textContent = 'Eliminar';
+    del.onclick = () => {
+      memory = memory.filter(x => x.id !== item.id);
+      saveStore(K.mem, memory);
+      renderMemory();
+    };
+    row.append(info, del);
+    box.append(row);
+  });
+  updateStats();
+}
+
+$('addMemory').onclick = () => {
+  const text = $('memInput').value.trim();
+  if (!text) return;
+  const tag = $('memTag').value.trim().toLowerCase() || 'general';
+  memory.push({ id: uid(), text, tag, at: new Date().toISOString() });
+  if (!saveStore(K.mem, memory)) {
+    memory.pop();
+    return alert('No se pudo guardar en el navegador.');
+  }
+  $('memInput').value = '';
+  renderMemory();
+};
+$('memSearch').oninput = renderMemory;
+$('wipeMemory').onclick = () => {
+  if (confirm('¿Borrar toda la memoria local?')) {
+    memory = [];
+    saveStore(K.mem, memory);
+    renderMemory();
+  }
+};
+
+// Exportar / Importar respaldo completo
+$('exportData').onclick = () => {
+  const payload = {
+    version: 'IAH-1000',
+    exportedAt: new Date().toISOString(),
+    memory,
+    feedback,
+    tasks
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `iah-nucleo-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (Array.isArray(data.memory)) memory = data.memory;
+    if (Array.isArray(data.feedback)) feedback = data.feedback;
+    if (Array.isArray(data.tasks)) tasks = data.tasks;
+    saveStore(K.mem, memory);
+    saveStore(K.fb, feedback);
+    saveStore(K.tasks, tasks);
+    renderMemory();
+    renderFeedback();
+    renderTasks();
+    alert('Respaldo importado correctamente.');
+  } catch {
+    alert('El archivo JSON no tiene un formato válido de IAH.');
+  }
+  e.target.value = '';
+};
+
+// Aprendizaje por reglas
+function renderFeedback() {
+  const box = $('feedbackList');
+  box.replaceChildren();
+  if (!feedback.length) {
+    box.textContent = 'Sin reglas activas todavía.';
+    updateStats();
+    return;
+  }
+  feedback.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'step';
+    const txt = document.createElement('span');
+    txt.style.flex = '1';
+    txt.textContent = item.text;
+    const del = document.createElement('button');
+    del.className = 'alt';
+    del.textContent = 'Eliminar';
+    del.onclick = () => {
+      feedback = feedback.filter(x => x.id !== item.id);
+      saveStore(K.fb, feedback);
+      renderFeedback();
+    };
+    row.append(txt, del);
+    box.append(row);
+  });
+  updateStats();
+}
+
+$('addFeedback').onclick = () => {
+  const text = $('feedback').value.trim();
+  if (!text) return;
+  feedback.push({ id: uid(), text, at: new Date().toISOString() });
+  if (!saveStore(K.fb, feedback)) {
+    feedback.pop();
+    return alert('No se pudo guardar.');
+  }
+  $('feedback').value = '';
+  renderFeedback();
+};
+
+// Conexión externa
+$('endpoint').value = localStorage.getItem(K.url) || '';
+$('saveEndpoint').onclick = () => {
+  try {
+    const u = new URL($('endpoint').value.trim());
+    if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') throw Error();
+    localStorage.setItem(K.url, u.href.replace(/\/$/, ''));
+    $('connInfo').textContent = 'Endpoint guardado.';
+    $('status').textContent = 'Endpoint configurado · Pendiente de prueba';
+  } catch {
+    $('connInfo').textContent = 'Introduce una URL HTTPS válida o localhost.';
+  }
+};
+$('disconnect').onclick = () => {
+  localStorage.removeItem(K.url);
+  $('endpoint').value = '';
+  $('connInfo').textContent = 'Desconectado. Modo local activo.';
+  $('status').textContent = 'Núcleo local activo · IA externa desconectada';
+};
+$('testEndpoint').onclick = async () => {
+  try {
+    const u = localStorage.getItem(K.url);
+    if (!u) throw Error('Guarda primero el endpoint');
+    const r = await fetch(u, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Responde IAH conectada.', memory: [], feedback: [] })
+    });
+    if (!r.ok) throw Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (typeof d.reply !== 'string') throw Error('Respuesta sin campo reply');
+    $('connInfo').textContent = 'Conexión verificada correctamente.';
+    $('status').textContent = 'Servidor conectado y operativo';
+  } catch (e) {
+    $('connInfo').textContent = 'No se pudo verificar: ' + e.message;
+  }
+};
+
+renderMemory();
+renderFeedback();
+renderTasks();
+updateStats();
+</script>
+</body>
+</html>

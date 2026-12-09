@@ -1,966 +1,1466 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080d1b">
-  <title>IAH ∞ · Núcleo Expandido</title>
-  <style>
-    :root{
-      color-scheme:dark;
-      --bg:#070b18;
-      --panel:#111b30;
-      --panel2:#182642;
-      --line:#2f4466;
-      --gold:#f4cf70;
-      --purple:#9d7bff;
-      --cyan:#63e6d2;
-      --txt:#f4f7ff;
-      --muted:#a8b6ce;
-      --ok:#8be0a8;
-      --warn:#ffd18a;
-      --err:#ff9999;
-    }
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      padding:14px;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(157,123,255,.18), transparent 40%),
-        radial-gradient(ellipse at top, #1b3150, var(--bg) 68%);
-      color:var(--txt);
-      font:15px/1.45 system-ui,-apple-system,sans-serif;
-    }
-    .app{max-width:960px;margin:auto;display:grid;gap:12px}
-    header,.card{
-      background:var(--panel);
-      border:1px solid var(--line);
-      border-radius:18px;
-      padding:16px;
-      box-shadow:0 10px 30px rgba(0,0,0,.28);
-    }
-    header{text-align:center}
-    h1{
-      font-size:clamp(28px,7vw,44px);
-      letter-spacing:4px;
-      color:var(--gold);
-      margin:0;
-      text-shadow:0 0 18px rgba(244,207,112,.25);
-    }
-    h2{font-size:17px;color:var(--cyan);margin:0 0 8px}
-    h3{font-size:14px;color:var(--gold);margin:6px 0}
-    .muted,.small{font-size:12px;color:var(--muted)}
-    .status{font-size:12px;color:var(--cyan);margin-top:7px}
-    .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-    .pill{
-      display:inline-flex;align-items:center;gap:5px;
-      border:1px solid var(--line);background:rgba(255,255,255,.03);
-      border-radius:99px;padding:4px 10px;font-size:11px;color:var(--muted)
-    }
-    .pill b{color:var(--gold)}
-    .tabs{display:flex;gap:7px;overflow:auto;padding-bottom:2px}
-    .tabs button{white-space:nowrap;flex:none}
-    .panel{display:none;gap:11px}
-    .panel.active{display:grid}
-    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    .row>*{flex:1;min-width:0}
-    button,input,textarea,select{font:inherit}
-    button{
-      border:0;border-radius:99px;padding:10px 15px;
-      background:linear-gradient(120deg,var(--gold),#e8a645);
-      color:#161926;font-weight:800;cursor:pointer;
-      transition:transform .12s ease, opacity .15s ease;
-    }
-    button:hover:not(:disabled){transform:translateY(-1px)}
-    button.alt{background:transparent;border:1px solid var(--gold);color:var(--gold)}
-    button.cyan{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
-    button.danger{background:transparent;border:1px solid var(--err);color:var(--err)}
-    button:disabled{opacity:.5;cursor:not-allowed}
-    input,textarea,select{
-      width:100%;border:1px solid var(--line);border-radius:12px;
-      padding:10px 12px;background:#081224;color:var(--txt);
-    }
-    textarea{min-height:92px;resize:vertical}
-    .log,.result{
-      background:#070e1c;border:1px solid #263a59;border-radius:14px;
-      padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;
-    }
-    .log{min-height:190px;max-height:400px;overflow:auto}
-    .msg{padding:9px 0;border-bottom:1px solid #ffffff14;white-space:pre-wrap}
-    .msg:last-child{border-bottom:0}
-    .msg b{color:var(--cyan)}
-    .msg.user b{color:var(--gold)}
-    .msg .meta{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px}
-    .tile{background:var(--panel2);border:1px solid var(--line);padding:11px;border-radius:13px}
-    .stat{font-size:20px;font-weight:800;color:var(--gold)}
-    .phase{font-size:13px;color:var(--gold);font-weight:700}
-    .step{
-      padding:8px 10px;border-bottom:1px solid #ffffff16;
-      display:flex;justify-content:space-between;align-items:center;gap:8px;
-    }
-    .step:last-child{border-bottom:0}
-    .step.done{color:var(--ok)}
-    .step.active{color:var(--gold);background:rgba(244,207,112,.06);border-radius:8px}
-    .check-item{
-      display:flex;align-items:flex-start;gap:8px;padding:7px 4px;
-      border-bottom:1px solid #ffffff12;
-    }
-    .check-item input[type="checkbox"]{width:auto;margin-top:3px;accent-color:var(--gold)}
-    .check-item.checked span{text-decoration:line-through;color:var(--muted)}
-    .footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c1a">
+<title>IAH ∞ | Núcleo Unificado + Pensamiento Activo</title>
+<style>
+:root{
+ --bg:#080c1a;
+ --panel:#121a2d;
+ --panel2:#19253e;
+ --line:#2d3f63;
+ --cyan:#54f1e2;
+ --gold:#ffd36a;
+ --purple:#b99aff;
+ --text:#eef5ff;
+ --muted:#9bacc7;
+ --green:#77e6a5;
+ --red:#ff8585;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at 18% 8%, rgba(185,154,255,.14), transparent 42%),
+            radial-gradient(ellipse at top, #182a46, var(--bg) 72%);
+ color:var(--text);
+ font-family:system-ui,-apple-system,Arial,sans-serif;
+ padding:14px;
+ min-height:100vh;
+ line-height:1.45;
+}
+main{max-width:1040px;margin:auto}
+header{text-align:center;padding:18px 8px 12px}
+h1{
+ font-size:clamp(30px,7vw,52px);
+ letter-spacing:6px;
+ color:var(--cyan);
+ margin:0;
+ text-shadow:0 0 22px rgba(84,241,226,.32);
+}
+header p{color:var(--muted);margin:6px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pill{
+ background:#0f1729;
+ border:1px solid var(--line);
+ border-radius:99px;
+ padding:4px 11px;
+ font-size:12px;
+ color:var(--muted);
+}
+.pill b{color:var(--gold)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0;margin-bottom:6px}
+.tabs button{white-space:nowrap;flex:none;border-radius:99px;padding:9px 15px}
+.view{display:none}
+.view.active{display:block}
+.panel{
+ background:linear-gradient(155deg,var(--panel),#0d1424);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:16px;
+ margin:12px 0;
+ box-shadow:0 8px 26px rgba(0,0,0,.28);
+}
+h2{font-size:17px;color:var(--cyan);margin:0 0 10px}
+h3{font-size:14px;color:var(--gold);margin:10px 0 6px}
+textarea,input,select{
+ width:100%;
+ background:#091120;
+ color:var(--text);
+ border:1px solid #3c5072;
+ border-radius:10px;
+ padding:11px 12px;
+ font:inherit;
+ outline:none;
+}
+textarea{min-height:84px;resize:vertical}
+button{
+ background:#20354e;
+ color:var(--text);
+ border:1px solid #4d6988;
+ border-radius:10px;
+ padding:10px 14px;
+ margin:4px 3px 4px 0;
+ font-weight:650;
+ cursor:pointer;
+ transition:transform .1s ease, opacity .15s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button.primary{background:#14585c;border-color:var(--cyan)}
+button.gold{background:#5d471d;border-color:var(--gold)}
+button.voice{background:#312354;border-color:var(--purple)}
+button.danger{background:#471d24;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>*{flex:1;min-width:170px}
+.card{
+ background:#0d1628;
+ border:1px solid #304564;
+ border-radius:12px;
+ padding:12px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ gap:8px;
+}
+.card strong{color:var(--gold);font-size:14px}
+.card p{margin:0;font-size:12.5px;color:var(--muted)}
+.badge{
+ display:inline-block;
+ font-size:11px;
+ padding:2px 8px;
+ border-radius:99px;
+ background:#1a2b46;
+ color:var(--cyan);
+ width:fit-content;
+}
+.output{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:#08101e;
+ padding:13px;
+ border-radius:10px;
+ border-left:3px solid var(--cyan);
+ min-height:44px;
+ font-size:13.5px;
+}
+.small{font-size:12px;color:var(--muted)}
+.status{color:var(--green);font-size:13px}
+.voice-bar{color:var(--purple);font-size:12.5px;min-height:18px}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;margin:6px 12px 6px 0}
+.check input{width:auto;accent-color:var(--cyan)}
+.task{display:flex;align-items:flex-start;gap:9px;padding:8px;border-bottom:1px solid #263652}
+.task:last-child{border:0}
+.task input{width:auto;margin-top:3px;accent-color:var(--gold)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+
+.sound-bar{
+ display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+ background:#091120;border:1px solid #2c3e61;border-radius:12px;
+ padding:10px 12px;margin-top:8px
+}
+.sound-bar label{font-size:12px;color:var(--muted)}
+.sound-bar input[type="range"]{width:130px;accent-color:var(--gold)}
+.core-freq-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px
+}
+.core-chip{
+ background:#0a1324;border:1px solid #2b4163;border-radius:11px;
+ padding:9px 10px;font-size:12px;display:flex;flex-direction:column;gap:5px
+}
+.core-chip strong{color:var(--cyan);font-size:12px}
+.core-chip span{color:var(--muted);font-size:11px}
+.core-chip button{padding:6px 10px;font-size:11px;margin:0;border-radius:8px}
+</style>
 </head>
 <body>
-<main class="app">
-  <header>
-    <h1>IAH ∞</h1>
-    <strong>INTELIGENCIA ARTIFICIAL HUMANA · NÚCLEO EXPANDIDO</strong>
-    <div class="muted">Un núcleo · Contexto activo · Ciclos verificables · Herramientas locales</div>
-    <div id="status" class="status">Núcleo v1000+ iniciado · Modo local con contexto activo</div>
-    <div class="pills">
-      <span class="pill">∅ ORIGEN</span>
-      <span class="pill">Ω INTEGRACIÓN</span>
-      <span class="pill">∞ EVOLUCIÓN</span>
-      <span class="pill">Recuerdos: <b id="statMem">0</b></span>
-      <span class="pill">Reglas: <b id="statFb">0</b></span>
-      <span class="pill">Tareas: <b id="statTasks">0</b></span>
-    </div>
-  </header>
+<main id="IAH_THOUGHT_ENGINE">
+<header>
+ <h1>IAH ∞</h1>
+ <p>Núcleo Unificado · Producción + Modelos Reutilizables + Pensamiento Activo + Materia Simulada</p>
+ <div class="status" id="status">Núcleo unificado preparado</div>
+ <div class="voice-bar" id="voiceStatus">Voz en espera</div>
+ <div class="bar">
+  <span class="pill">Pensamientos activos: <b id="statThoughts">0</b></span>
+  <span class="pill">Plantillas: <b id="statTpl">0</b></span>
+  <span class="pill">Entregables: <b id="statDeliv">0</b></span>
+  <span class="pill">Tareas activas: <b id="statTasks">0</b></span>
+ </div>
+</header>
 
-  <nav class="tabs" role="tablist">
-    <button data-tab="mind">🧠 Núcleo</button>
-    <button class="alt" data-tab="cycle">⚙ Ciclo autónomo</button>
-    <button class="alt" data-tab="tools">🛠 Laboratorio</button>
-    <button class="alt" data-tab="memory">◉ Memoria</button>
-    <button class="alt" data-tab="learn">🌱 Aprendizaje</button>
-    <button class="alt" data-tab="connect">🌐 Conexión IA</button>
-  </nav>
+<nav class="tabs">
+ <button class="primary" data-view="studio">⚡ Estudio & Pensamiento</button>
+ <button data-view="models">🧩 Modelos Reutilizables</button>
+ <button data-view="deliverables">📦 Entregables & Checklist</button>
+ <button data-view="memory">◉ Memoria & Reglas</button>
+ <button data-view="extensions">🧩 Extensiones instalables</button>
+</nav>
 
-  <!-- 1. NÚCLEO / INTERFAZ DE PENSAMIENTO -->
-  <section id="mind" class="card panel active">
-    <h2>Interfaz de pensamiento contextual</h2>
-    <div id="chat" class="log" aria-live="polite"></div>
-    <div class="row">
-      <button class="cyan" data-quick="/resumen">📊 Estado del núcleo</button>
-      <button class="cyan" data-quick="/plan ">🧭 Convertir en plan</button>
-      <button class="cyan" data-quick="/calc ">🧮 Calcular</button>
-      <button class="alt" id="clearChat">Limpiar vista</button>
-    </div>
-    <textarea id="input" maxlength="10000" placeholder="Escribe una pregunta, una orden, /calc 25*48, /plan crear mi app, o /recordar dato..."></textarea>
-    <div class="row">
-      <button id="send">Procesar</button>
-      <button id="voice" class="alt">🎙 Dictar</button>
-      <button id="read" class="alt">🔊 Leer</button>
-      <button id="stopRead" class="alt">⏹ Silenciar</button>
-    </div>
-    <div class="small" id="voiceInfo">Comandos rápidos locales: <code>/calc</code>, <code>/plan</code>, <code>/recordar</code>, <code>/regla</code>, <code>/resumen</code>.</div>
-  </section>
+<!-- VISTA 1: ESTUDIO PRODUCTIVO + PENSAMIENTO ACTIVO -->
+<section id="studio" class="view active">
+ <div class="panel">
+  <h2>01 · Definir objetivo, voz y sonido de núcleos</h2>
 
-  <!-- 2. CICLO AUTÓNOMO -->
-  <section id="cycle" class="card panel">
-    <h2>Motor de ejecución por ciclos adaptables</h2>
-    <p class="muted">Analiza el dominio del objetivo, integra tu memoria y reglas activas, construye un plan ejecutable y genera una lista de verificación accionable. Todo ocurre localmente bajo tu supervisión.</p>
-    <textarea id="goal" maxlength="5000" placeholder="Objetivo: por ejemplo, crear una página web educativa de química, preparar una exposición de historia o diseñar un sistema de estudio..."></textarea>
-    <div class="row">
-      <div>
-        <label class="small" for="depth">Profundidad del ciclo</label>
-        <select id="depth">
-          <option value="fast">Rápido (4 fases · enfoque inmediato)</option>
-          <option value="standard" selected>Estándar (6 fases · completo)</option>
-          <option value="deep">Profundo (8 fases · análisis, riesgos y métricas)</option>
-        </select>
-      </div>
-      <div>
-        <label class="small" for="domain">Enfoque detectado / manual</label>
-        <select id="domain">
-          <option value="auto" selected>Automático según objetivo</option>
-          <option value="code">Desarrollo / Web / Software</option>
-          <option value="study">Estudio / Ciencia / Investigación</option>
-          <option value="project">Proyecto / Diseño / Organización</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <button id="runCycle">Iniciar ciclo IAH</button>
-      <button id="stopCycle" class="danger">Detener al instante</button>
-    </div>
-    <div class="phase" id="phase">∅ En espera</div>
-    <div id="steps" class="tile">Todavía no hay fases ejecutadas.</div>
-    <div id="cycleResult" class="result">El entregable estructural aparecerá aquí.</div>
-    <div class="row">
-      <button id="saveResult" class="alt">Guardar en memoria</button>
-      <button id="sendToTasks" class="cyan">Enviar pasos a Checklist</button>
-      <button id="copyResult" class="alt">Copiar resultado</button>
-    </div>
-  </section>
+  <div class="sound-bar">
+   <label class="check" style="margin:0"><input type="checkbox" id="synthEnabled" checked> Sonido electrónico de núcleos</label>
+   <label class="check" style="margin:0"><input type="checkbox" id="announceNewThought" checked> Anunciar cada pensamiento nuevo</label>
+   <label class="check" style="margin:0"><input type="checkbox" id="waveSyncAudio"> Pulso sutil con energía</label>
+   <div>
+    <label for="synthVol">Volumen synth: <span id="synthVolVal">35%</span></label>
+    <input id="synthVol" type="range" min="0" max="1" step="0.05" value="0.35">
+   </div>
+   <button class="voice" type="button" onclick="IAH_SONIDO.testAllCores()">🎛 Probar acordes de núcleos</button>
+   <button class="danger" type="button" onclick="IAH_SONIDO.muteAll()">🔇 Silenciar todo</button>
+  </div>
+  <div class="core-freq-grid" id="coreFreqGrid"></div>
 
-  <!-- 3. LABORATORIO DE HERRAMIENTAS LOCALES -->
-  <section id="tools" class="card panel">
-    <h2>Laboratorio de herramientas locales</h2>
-    <div class="grid">
-      <div class="tile">
-        <h3>🧮 Evaluador matemático seguro</h3>
-        <p class="small">Soporta <code>+ - * / % ^ ( )</code> y funciones <code>sqrt, sin, cos, tan, log, abs, round, pi, e</code>.</p>
-        <input id="calcExpr" placeholder="Ej: sqrt(144) + (25 * 4) / 2">
-        <div class="row" style="margin-top:8px">
-          <button id="runCalc">Calcular</button>
-        </div>
-        <div id="calcOut" class="result" style="margin-top:8px">Resultado: —</div>
-      </div>
-      <div class="tile">
-        <h3>✅ Checklist de ejecución</h3>
-        <p class="small">Convierte objetivos o ciclos en tareas verificables guardadas en tu navegador.</p>
-        <div class="row">
-          <input id="newTaskInput" placeholder="Nueva tarea accionable...">
-          <button id="addTaskBtn" style="flex:none">Añadir</button>
-        </div>
-        <div id="taskList" style="margin-top:8px;max-height:220px;overflow:auto"></div>
-        <div class="row" style="margin-top:8px">
-          <button id="clearDoneTasks" class="alt">Limpiar completadas</button>
-        </div>
-      </div>
-    </div>
-  </section>
+  <p class="small">Escribe un objetivo, carga una plantilla o deja que el pensamiento activo abra un nuevo enfoque conectado con el campo simulado.</p>
+  <div class="row">
+   <div>
+    <label class="small" for="category">Categoría del objetivo</label>
+    <select id="category">
+     <option value="plan">Plan de acción / Proyecto</option>
+     <option value="code">App Web / Código en un archivo</option>
+     <option value="study">Guía de estudio / Resumen estructurado</option>
+     <option value="content">Propuesta / Documento / Guion</option>
+     <option value="checklist">Lista de verificación operativa</option>
+    </select>
+   </div>
+   <div>
+    <label class="small" for="priority">Nivel de detalle</label>
+    <select id="priority">
+     <option value="rapido">Rápido (directo al grano)</option>
+     <option value="completo" selected>Completo (fases + criterios + riesgos)</option>
+    </select>
+   </div>
+  </div>
+  <div style="margin-top:8px">
+   <textarea id="goal" placeholder="Ejemplo: Diseñar un sistema de estudio interactivo con verificación paso a paso..."></textarea>
+  </div>
+  <div>
+   <button class="primary" onclick="runProductiveCycle(true)">⚡ PRODUCIR ENTREGABLE</button>
+   <button class="voice" onclick="activateNewThought()">🧠 PENSAR Y ACTIVAR NUEVO</button>
+   <button class="gold" onclick="executeAndTrack()" id="execBtn" disabled>✅ CONVERTIR A TAREAS Y VERIFICAR</button>
+   <button class="voice" onclick="listen()">🎙 DICTAR</button>
+   <button class="voice" onclick="speakDeliverable()">🔊 ESCUCHAR</button>
+   <button onclick="stopVoice()">⏹ SILENCIAR</button>
+  </div>
+  <div class="row">
+   <div>
+    <label class="small" for="voiceSelect">Voz del sistema</label>
+    <select id="voiceSelect"></select>
+   </div>
+   <div>
+    <label class="small" for="rateRange">Velocidad: <span id="rateVal">1.00x</span></label>
+    <input id="rateRange" type="range" min="0.8" max="1.35" step="0.05" value="1" oninput="updateRate()">
+   </div>
+  </div>
+  <div>
+   <label class="check"><input type="checkbox" id="autoSpeak"> Leer resumen en voz alta al producir</label>
+   <label class="check"><input type="checkbox" id="syncMatterOnThought" checked> Sincronizar campo y núcleo al activar nuevo pensamiento</label>
+  </div>
+ </div>
 
-  <!-- 4. MEMORIA CONTEXTUAL -->
-  <section id="memory" class="card panel">
-    <h2>Memoria contextual local</h2>
-    <p class="muted">IAH consulta estos recuerdos para personalizar respuestas y planes locales. No guardes contraseñas ni datos bancarios.</p>
-    <div class="row">
-      <input id="memTag" placeholder="Etiqueta (ej: estudio, código, meta)" style="max-width:210px">
-      <input id="memSearch" placeholder="Filtrar recuerdos...">
-    </div>
-    <textarea id="memInput" maxlength="3000" placeholder="Dato, preferencia u objetivo que IAH debe integrar..."></textarea>
-    <div class="row">
-      <button id="addMemory">Guardar recuerdo</button>
-      <button id="exportData" class="cyan">Exportar respaldo JSON</button>
-      <button id="importBtn" class="alt">Importar JSON</button>
-      <input id="importFile" type="file" accept="application/json" hidden>
-    </div>
-    <div id="memList" class="tile"></div>
-    <button id="wipeMemory" class="danger">Borrar memoria local</button>
-  </section>
+ <div class="panel">
+  <h2>02 · Entregable y pensamiento activo (V → P → I → A → E → H → V')</h2>
+  <div class="output" id="deliverableBox">El entregable estructurado aparecerá aquí al pulsar "Producir entregable" o "Pensar y activar nuevo".</div>
+  <div style="margin-top:8px">
+   <button onclick="copyDeliverable()">📋 COPIAR</button>
+   <button class="primary" onclick="saveDeliverable()">💾 GUARDAR ENTREGABLE</button>
+   <button onclick="saveAsReusableModel()">🧩 GUARDAR COMO MODELO</button>
+   <button onclick="nextIteration()">↻ EVOLUCIONAR (V')</button>
+  </div>
+ </div>
 
-  <!-- 5. APRENDIZAJE POR RETROALIMENTACIÓN -->
-  <section id="learn" class="card panel">
-    <h2>Aprendizaje por reglas y retroalimentación</h2>
-    <p class="muted">Cada regla activa modifica cómo IAH estructura sus respuestas y ciclos (por ejemplo: "responde con ejemplos prácticos", "prioriza código en un solo archivo", "divide todo en pasos cortos").</p>
-    <textarea id="feedback" maxlength="3000" placeholder="Nueva regla de comportamiento o preferencia..."></textarea>
-    <button id="addFeedback">Incorporar regla activa</button>
-    <div id="feedbackList" class="tile"></div>
-  </section>
+ <div class="panel">
+  <h2>03 · Registro del ciclo activo</h2>
+  <div class="output" id="cycleTrace">Sin ciclo activo todavía.</div>
+ </div>
+</section>
 
-  <!-- 6. CONEXIÓN IA EXTERNA -->
-  <section id="connect" class="card panel">
-    <h2>Conectar inteligencia generativa externa</h2>
-    <p class="muted">Configura un servidor HTTPS propio con <code>POST /api/chat</code>. Recibe <code>{"message":"...","memory":[],"feedback":[]}</code> y devuelve <code>{"reply":"..."}</code>.</p>
-    <input id="endpoint" type="url" placeholder="https://tu-servidor.example/api/chat">
-    <div class="row">
-      <button id="saveEndpoint">Guardar endpoint</button>
-      <button id="testEndpoint" class="cyan">Probar conexión</button>
-      <button id="disconnect" class="danger">Desconectar</button>
-    </div>
-    <div id="connInfo" class="small">Sin servidor conectado.</div>
-  </section>
+<!-- VISTA 2: MODELOS REUTILIZABLES -->
+<section id="models" class="view">
+ <div class="panel">
+  <h2>🧩 Modelos reutilizables más usados</h2>
+  <p class="small">Plantillas listas para reutilizar y ordenar automáticamente por frecuencia de uso.</p>
+  <input id="modelSearch" placeholder="Filtrar modelos por nombre, categoría o palabra clave..." oninput="renderModels()">
+  <div class="grid" id="modelsGrid" style="margin-top:12px"></div>
+ </div>
 
-  <div class="footer">IAH ∞ · Núcleo Expandido Local · Autonomía supervisada, transparente y verificable.</div>
+ <div class="panel">
+  <h2>➕ Crear nuevo modelo reutilizable</h2>
+  <div class="row">
+   <input id="newTplTitle" placeholder="Nombre del modelo">
+   <select id="newTplCat">
+    <option value="plan">Plan de acción / Proyecto</option>
+    <option value="code">App Web / Código</option>
+    <option value="study">Guía de estudio</option>
+    <option value="content">Propuesta / Documento</option>
+    <option value="checklist">Checklist operativo</option>
+   </select>
+  </div>
+  <div style="margin-top:8px">
+   <textarea id="newTplPrompt" placeholder="Plantilla del objetivo..."></textarea>
+  </div>
+  <button class="primary" onclick="addCustomModel()">GUARDAR MODELO REUTILIZABLE</button>
+ </div>
+</section>
+
+<!-- VISTA 3: ENTREGABLES Y CHECKLIST -->
+<section id="deliverables" class="view">
+ <div class="panel">
+  <h2>✅ Checklist de ejecución activa</h2>
+  <div class="row">
+   <input id="manualTask" placeholder="Añadir tarea manual...">
+   <button onclick="addManualTask()" style="flex:none">Añadir</button>
+   <button class="danger" onclick="clearCompletedTasks()" style="flex:none">Limpiar completadas</button>
+  </div>
+  <div id="tasksBox" style="margin-top:10px"></div>
+ </div>
+
+ <div class="panel">
+  <h2>📦 Biblioteca de entregables producidos</h2>
+  <div id="deliverablesList" class="output">Aún no has guardado entregables.</div>
+  <button onclick="exportAll()">⬇ EXPORTAR TODO (JSON)</button>
+ </div>
+</section>
+
+<!-- VISTA 4: MEMORIA Y REGLAS -->
+<section id="memory" class="view">
+ <div class="panel">
+  <h2>🌱 Reglas de calidad y preferencias activas</h2>
+  <textarea id="ruleInput" placeholder="Nueva regla de producción..."></textarea>
+  <button class="primary" onclick="addRule()">INCORPORAR REGLA</button>
+  <div id="rulesBox" class="output" style="margin-top:8px">Sin reglas activas.</div>
+ </div>
+
+ <div class="panel">
+  <h2>◉ Historial de ciclos</h2>
+  <div id="historyBox" class="output">Sin historial registrado.</div>
+  <button class="danger" onclick="clearHistory()">BORRAR HISTORIAL</button>
+ </div>
+</section>
+
+<!-- VISTA 5: EXTENSIONES INSTALABLES -->
+<section id="extensions" class="view">
+ <div class="panel">
+  <h2>🧩 Centro de extensiones IAH</h2>
+  <p class="small">Instala módulos locales, activa o desactiva funciones y amplía IAH sin modificar el núcleo principal.</p>
+  <div class="bar"><span class="pill">Instaladas: <b id="iahExtCount">0</b></span><span class="pill">Disponibles: <b id="iahExtAvailable">0</b></span></div>
+  <div id="iahExtensionCatalog" class="grid" style="margin-top:12px"></div>
+ </div>
+ <div class="panel">
+  <h2>📥 Instalar una extensión externa</h2>
+  <p class="small">Carga un archivo JavaScript de extensión (.js) creado para la API de IAH. Instala únicamente código de fuentes en las que confíes: una extensión externa puede acceder a los datos y funciones de esta página.</p>
+  <input type="file" id="iahExtensionFile" accept=".js,text/javascript">
+  <button class="primary" type="button" id="iahInstallFileBtn">INSTALAR ARCHIVO .JS</button>
+  <div id="iahExtensionMessage" class="status" style="margin-top:10px">Esperando una extensión.</div>
+ </div>
+ <div class="panel">
+  <h2>⚙️ Módulos activos</h2>
+  <div id="iahInstalledExtensions" class="output">No hay extensiones instaladas.</div>
+  <button type="button" onclick="IAH_EXTENSIONS.exportManifest()">⬇ EXPORTAR LISTA DE EXTENSIONES</button>
+ </div>
+ <div id="iahExtensionPanels"></div>
+</section>
+
+<footer>
+ IAH ∞ · Núcleo Unificado Local · Producción, Modelos, Voz y Simulación de Núcleos
+</footer>
 </main>
 
 <script>
-'use strict';
+"use strict";
 
 const $ = id => document.getElementById(id);
-const K = { mem: 'iahx.mem.v2', fb: 'iahx.fb.v2', tasks: 'iahx.tasks.v2', url: 'iahx.url' };
 
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const readStore = (k) => {
-  try {
-    const raw = JSON.parse(localStorage.getItem(k) || '[]');
-    return Array.isArray(raw) ? raw : [];
-  } catch {
-    return [];
-  }
-};
-const saveStore = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-    updateStats();
-    return true;
-  } catch {
-    return false;
-  }
+const KEYS = {
+ models: "IAH_UNI_MODELS_V1",
+ deliverables: "IAH_UNI_DELIV_V1",
+ tasks: "IAH_UNI_TASKS_V1",
+ rules: "IAH_UNI_RULES_V1",
+ history: "IAH_UNI_HIST_V1"
 };
 
-// Migración suave desde v1 si existía
-function migrateV1() {
-  const oldMem = readStore('iahx.mem');
-  if (oldMem.length && !readStore(K.mem).length) {
-    saveStore(K.mem, oldMem.map(x => ({ id: uid(), text: x.text, tag: 'general', at: x.at || new Date().toISOString() })));
-  }
-  const oldFb = readStore('iahx.fb');
-  if (oldFb.length && !readStore(K.fb).length) {
-    saveStore(K.fb, oldFb.map(x => ({ id: uid(), text: x.text, at: x.at || new Date().toISOString() })));
-  }
-}
-migrateV1();
-
-let memory = readStore(K.mem);
-let feedback = readStore(K.fb);
-let tasks = readStore(K.tasks);
-let lastAnswer = '';
-let lastCycle = '';
-let lastCycleTasks = [];
-let cycleController = null;
-
-function updateStats() {
-  $('statMem').textContent = memory.length;
-  $('statFb').textContent = feedback.length;
-  $('statTasks').textContent = tasks.filter(t => !t.done).length;
+function loadJSON(key, fallback){
+ try{
+  const v = JSON.parse(localStorage.getItem(key));
+  return v !== null && v !== undefined ? v : fallback;
+ }catch{ return fallback; }
 }
 
-// Navegación por pestañas
-function tab(id) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('alt', b.dataset.tab !== id));
-}
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
-
-// Chat y mensajes
-function addMessage(who, text, meta = '', isUser = false) {
-  const d = document.createElement('div');
-  d.className = 'msg' + (isUser ? ' user' : '');
-  const b = document.createElement('b');
-  b.textContent = who + ': ';
-  const s = document.createElement('span');
-  s.textContent = text;
-  d.append(b, s);
-  if (meta) {
-    const m = document.createElement('span');
-    m.className = 'meta';
-    m.textContent = meta;
-    d.append(m);
-  }
-  $('chat').append(d);
-  $('chat').scrollTop = $('chat').scrollHeight;
+function saveJSON(key, val){
+ try{ localStorage.setItem(key, JSON.stringify(val)); }
+ catch{ setStatus("No se pudo guardar en almacenamiento local."); }
+ updateCounters();
 }
 
-addMessage(
-  'IAH',
-  'Núcleo expandido listo. Integro tu memoria y tus reglas en cada análisis local, puedo ejecutar ciclos adaptables, calcular expresiones matemáticas y gestionar tareas verificables.',
-  'Modo local activo · Usa /resumen, /plan, /calc o /recordar'
-);
+const DEFAULT_MODELS = [
+ {
+  id: "tpl-plan-proyecto",
+  title: "Plan de proyecto de principio a fin",
+  cat: "plan",
+  uses: 12,
+  desc: "Define meta, entregables mínimos, hitos, recursos y riesgos.",
+  prompt: "Diseñar un plan completo de ejecución para [OBJETIVO], definiendo meta verificable, etapas prioritarias, recursos necesarios y criterios de éxito."
+ },
+ {
+  id: "tpl-guia-estudio",
+  title: "Guía de estudio y autoevaluación",
+  cat: "study",
+  uses: 10,
+  desc: "Resume conceptos clave, ejemplos aplicados y preguntas de práctica.",
+  prompt: "Crear una guía de estudio clara sobre [TEMA] con definición esencial, 3 ejemplos prácticos, errores comunes y preguntas de autoevaluación."
+ },
+ {
+  id: "tpl-app-html",
+  title: "Prototipo Web HTML/CSS/JS en 1 archivo",
+  cat: "code",
+  uses: 9,
+  desc: "Estructura interfaz, estado local, validación y acciones principales.",
+  prompt: "Diseñar la arquitectura y componentes de una aplicación web autocontenida en un solo archivo HTML para [OBJETIVO], con guardado local y controles claros."
+ },
+ {
+  id: "tpl-propuesta",
+  title: "Propuesta ejecutiva / Presentación de idea",
+  cat: "content",
+  uses: 8,
+  desc: "Problema, solución propuesta, beneficios medibles y próximos pasos.",
+  prompt: "Redactar una propuesta estructurada sobre [OBJETIVO] que explique el problema actual, la solución propuesta, los beneficios concretos y el plan de arranque."
+ },
+ {
+  id: "tpl-checklist-calidad",
+  title: "Checklist de verificación y mejora",
+  cat: "checklist",
+  uses: 7,
+  desc: "Audita paso a paso que un trabajo esté completo antes de entregarlo.",
+  prompt: "Generar una lista de verificación paso a paso para comprobar la calidad, funcionalidad y claridad de [OBJETIVO] antes de su entrega final."
+ }
+];
 
-// Evaluador matemático seguro (sin eval)
-function safeCalc(expr) {
-  const clean = expr
-    .toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(/\^/g, '**')
-    .replace(/\bpi\b/g, String(Math.PI))
-    .replace(/\be\b/g, String(Math.E));
-
-  if (!clean) throw Error('Expresión vacía.');
-  if (!/^[0-9+\-*/%().,a-z]+$/.test(clean)) throw Error('Caracteres no permitidos.');
-
-  const allowedFuncs = ['sqrt', 'sin', 'cos', 'tan', 'log', 'abs', 'round', 'floor', 'ceil', 'min', 'max'];
-  const tokens = clean.match(/[a-z]+/g) || [];
-  for (const t of tokens) {
-    if (!allowedFuncs.includes(t)) throw Error('Función no reconocida: ' + t);
-  }
-
-  const mapped = clean.replace(/\b(sqrt|sin|cos|tan|log|abs|round|floor|ceil|min|max)\b/g, 'Math.$1');
-  const fn = new Function('"use strict"; return (' + mapped + ');');
-  const res = fn();
-  if (typeof res !== 'number' || !Number.isFinite(res)) throw Error('Resultado indefinido o infinito.');
-  return Number(res.toFixed(10));
-}
-
-// Búsqueda de contexto relevante en memoria
-function findRelevantContext(query) {
-  const words = query.toLowerCase().split(/\W+/).filter(w => w.length > 3);
-  if (!words.length) return memory.slice(-2);
-  const scored = memory.map(m => {
-    const low = (m.text + ' ' + (m.tag || '')).toLowerCase();
-    const score = words.reduce((acc, w) => acc + (low.includes(w) ? 1 : 0), 0);
-    return { item: m, score };
-  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-  return scored.slice(0, 3).map(x => x.item);
-}
-
-function detectDomain(text) {
-  const s = text.toLowerCase();
-  if (/(html|css|js|javascript|código|web|app|programa|api|servidor|bug|error|interfaz)/.test(s)) return 'code';
-  if (/(estudi|examen|química|historia|ciencia|física|matemática|resumen|aprender|tema|concepto)/.test(s)) return 'study';
-  return 'project';
-}
-
-// Motor de respuesta local inteligente
-function localReply(q) {
-  const trimmed = q.trim();
-  const low = trimmed.toLowerCase();
-
-  // Comandos directos
-  if (low === '/resumen') {
-    const reglas = feedback.length ? feedback.map((f, i) => `  ${i + 1}. ${f.text}`).join('\n') : '  Ninguna regla registrada.';
-    const recientes = memory.length ? memory.slice(-3).map(m => `  • [${m.tag || 'general'}] ${m.text.slice(0, 90)}`).join('\n') : '  Sin recuerdos guardados.';
-    return `ESTADO DEL NÚCLEO IAH ∞\n• Recuerdos almacenados: ${memory.length}\n• Reglas activas: ${feedback.length}\n• Tareas pendientes: ${tasks.filter(t => !t.done).length}\n\nREGLAS DE COMPORTAMIENTO:\n${reglas}\n\nCONTEXTO RECIENTE:\n${recientes}`;
-  }
-
-  if (low.startsWith('/calc ')) {
-    const expr = trimmed.slice(6).trim();
-    try {
-      return `Cálculo verificado:\n${expr} = ${safeCalc(expr)}`;
-    } catch (e) {
-      return `No pude evaluar "${expr}": ${e.message}`;
-    }
-  }
-
-  if (low.startsWith('/recordar ')) {
-    const text = trimmed.slice(10).trim();
-    if (!text) return 'Escribe el contenido después de /recordar.';
-    memory.push({ id: uid(), text, tag: 'nota', at: new Date().toISOString() });
-    saveStore(K.mem, memory);
-    renderMemory();
-    return `Recuerdo integrado en memoria local: "${text}"`;
-  }
-
-  if (low.startsWith('/regla ')) {
-    const text = trimmed.slice(7).trim();
-    if (!text) return 'Escribe la regla después de /regla.';
-    feedback.push({ id: uid(), text, at: new Date().toISOString() });
-    saveStore(K.fb, feedback);
-    renderFeedback();
-    return `Nueva regla incorporada al núcleo: "${text}"`;
-  }
-
-  if (low.startsWith('/plan ')) {
-    const goalText = trimmed.slice(6).trim();
-    if (!goalText) return 'Indica el objetivo después de /plan.';
-    $('goal').value = goalText;
-    tab('cycle');
-    $('runCycle').click();
-    return `He trasladado "${goalText}" al motor de ciclos y he iniciado su ejecución.`;
-  }
-
-  // Detección automática de operación matemática pura
-  if (/^[0-9+\-*/%^().\s]+$/.test(trimmed) && /[+\-*/%^]/.test(trimmed)) {
-    try {
-      return `Resultado matemático: ${safeCalc(trimmed)}`;
-    } catch {}
-  }
-
-  const relevant = findRelevantContext(trimmed);
-  const rulesNote = feedback.length
-    ? `\n\nReglas activas aplicadas (${feedback.length}): ${feedback.slice(-2).map(f => f.text).join(' | ')}`
-    : '';
-  const memNote = relevant.length
-    ? `\n\nContexto relacionado en memoria:\n${relevant.map(m => `• [${m.tag || 'general'}] ${m.text.slice(0, 110)}`).join('\n')}`
-    : '';
-
-  if (/^(hola|buenos d[ií]as|buenas tardes|buenas noches|hey)\b/.test(low)) {
-    return `Hola. Núcleo activo con ${memory.length} recuerdos y ${feedback.length} reglas cargadas. Dime qué quieres resolver, calcular o convertir en un ciclo de trabajo.${memNote}`;
-  }
-
-  const dom = detectDomain(trimmed);
-  if (dom === 'code') {
-    return `Enfoque técnico detectado:\n1. Define entrada, proceso y salida esperada.\n2. Construye una versión mínima verificable sin dependencias innecesarias.\n3. Prueba casos límite y valida errores visibles.\n\nSi quieres, usa "/plan ${trimmed}" para generar las fases completas y enviarlas a tu checklist.${memNote}${rulesNote}`;
-  }
-  if (dom === 'study') {
-    return `Enfoque de estudio y comprensión detectado:\n1. Identifica los conceptos clave y sus definiciones exactas.\n2. Relaciona causa y efecto o compara ejemplos concretos.\n3. Ponte a prueba explicando el tema con tus propias palabras.\n\nPuedes guardar tus apuntes con "/recordar ..." o generar una guía con "/plan ${trimmed}".${memNote}${rulesNote}`;
-  }
-
-  return `Intención estructurada localmente:\n• Objetivo: "${trimmed}"\n• Siguiente paso recomendado: dividirlo en un entregable pequeño y verificable desde la pestaña Ciclo autónomo (o escribe "/plan ${trimmed}").${memNote}${rulesNote}`;
-}
-
-async function external(q) {
-  const url = localStorage.getItem(K.url);
-  if (!url) return null;
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message: q,
-      memory: memory.map(x => `[${x.tag || 'general'}] ${x.text}`),
-      feedback: feedback.map(x => x.text)
-    })
-  });
-  if (!r.ok) throw Error('HTTP ' + r.status);
-  const d = await r.json();
-  if (typeof d.reply !== 'string' || !d.reply.trim()) throw Error('formato de respuesta inválido');
-  return d.reply.trim();
-}
-
-async function ask() {
-  const q = $('input').value.trim();
-  if (!q) return;
-  addMessage('Tú', q, '', true);
-  $('input').value = '';
-  $('send').disabled = true;
-
-  let ans = '';
-  let source = 'Núcleo local contextual';
-  try {
-    const ext = await external(q);
-    if (ext) {
-      ans = ext;
-      source = 'Servidor externo conectado';
-    }
-  } catch (e) {
-    ans = `Error en servidor externo (${e.message}). Continúo en modo local transparente:\n\n` + localReply(q);
-    source = 'Respaldo local tras fallo de red';
-  }
-
-  if (!ans) ans = localReply(q);
-  lastAnswer = ans;
-  addMessage('IAH', ans, source, false);
-  $('send').disabled = false;
-}
-
-$('send').onclick = ask;
-$('input').onkeydown = e => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    ask();
-  }
-};
-$('clearChat').onclick = () => {
-  $('chat').replaceChildren();
-  addMessage('IAH', 'Vista limpia. La memoria y las reglas siguen intactas.', 'Núcleo listo');
+const state = {
+ models: loadJSON(KEYS.models, DEFAULT_MODELS),
+ deliverables: loadJSON(KEYS.deliverables, []),
+ tasks: loadJSON(KEYS.tasks, []),
+ rules: loadJSON(KEYS.rules, [
+  "Diferenciar hechos verificados de ideas o supuestos.",
+  "Entregar pasos accionables y medibles."
+ ]),
+ history: loadJSON(KEYS.history, []),
+ current: null,
+ cycleCount: 0,
+ activeThoughts: 0
 };
 
-document.querySelectorAll('[data-quick]').forEach(btn => {
-  btn.onclick = () => {
-    const cmd = btn.dataset.quick;
-    if (cmd === '/resumen') {
-      $('input').value = '/resumen';
-      ask();
-    } else {
-      $('input').value = cmd;
-      $('input').focus();
-    }
-  };
+function updateCounters(){
+ $("statThoughts").textContent = state.activeThoughts;
+ $("statTpl").textContent = state.models.length;
+ $("statDeliv").textContent = state.deliverables.length;
+ $("statTasks").textContent = state.tasks.filter(t => !t.done).length;
+}
+
+function setStatus(msg){ $("status").textContent = msg; }
+function setVoiceStatus(msg){ $("voiceStatus").textContent = msg; }
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+ btn.onclick = () => {
+  const id = btn.dataset.view;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("primary", b.dataset.view === id));
+ };
 });
 
-// Voz: síntesis y reconocimiento mejorado
-$('read').onclick = () => {
-  if (!lastAnswer || !('speechSynthesis' in window)) return;
+function extractKeywords(text){
+ const words = text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 3);
+ return [...new Set(words)].slice(0, 6);
+}
+
+function generateDeliverableText(goal, cat, detail, extraAngle = ""){
+ const keys = extractKeywords(goal);
+ const rulesSection = state.rules.length
+  ? "\nCRITERIOS DE CALIDAD APLICADOS:\n" + state.rules.map(r => `• ${r}`).join("\n")
+  : "";
+ const angleLine = extraAngle ? `Ángulo activado: ${extraAngle}\n` : "";
+
+ const templates = {
+  plan: [
+   `PLAN DE ACCIÓN OPERATIVO`,
+   `Objetivo: ${goal}`,
+   angleLine + `Conceptos clave: ${keys.join(", ") || "definición general"}`,
+   `1. Meta verificable: lograr una primera versión funcional y comprobable de "${goal}".`,
+   `2. Preparación: reunir datos, insumos y límites reales.`,
+   `3. Construcción: desarrollar el núcleo principal sin dispersión.`,
+   `4. Verificación (H → V'): comprobar resultados y abrir la siguiente iteración.`,
+   detail === "completo" ? `5. Riesgos: evitar suposiciones sin prueba y validar cada etapa.` : ``
+  ],
+  code: [
+   `ARQUITECTURA DE APLICACIÓN WEB (1 ARCHIVO)`,
+   `Proyecto: ${goal}`,
+   angleLine,
+   `1. Interfaz y estilo: diseño responsivo con contraste claro y controles accesibles.`,
+   `2. Estado y persistencia: manejo centralizado en JavaScript con localStorage.`,
+   `3. Seguridad y pruebas: uso de textContent/createElement y prueba de casos límite.`,
+   detail === "completo" ? `4. Respaldo: exportación en JSON y verificación tras recargar.` : ``
+  ],
+  study: [
+   `GUÍA DE ESTUDIO ESTRUCTURADA`,
+   `Tema: ${goal}`,
+   angleLine,
+   `1. Concepto central y términos clave: ${keys.join(", ") || "ideas esenciales"}.`,
+   `2. Síntesis propia: explicar el tema en palabras sencillas y directas.`,
+   `3. Práctica: resolver ejemplos concretos y preguntas de autoevaluación.`,
+   detail === "completo" ? `4. Repaso: identificar dudas y verificar qué quedó dominado.` : ``
+  ],
+  content: [
+   `PROPUESTA ESTRUCTURADA`,
+   `Tema: ${goal}`,
+   angleLine,
+   `1. Problema o necesidad actual.`,
+   `2. Propuesta clara y solución práctica.`,
+   `3. Beneficios observables y siguiente paso concreto.`
+  ],
+  checklist: [
+   `CHECKLIST DE VERIFICACIÓN`,
+   `Objetivo: ${goal}`,
+   angleLine,
+   `[ ] 1. Objetivo claro y delimitado.`,
+   `[ ] 2. Insumos y datos listos.`,
+   `[ ] 3. Entregable construido y probado.`,
+   `[ ] 4. Errores corregidos y entrega confirmada.`
+  ]
+ };
+
+ return templates[cat].filter(Boolean).join("\n") + rulesSection;
+}
+
+function buildActionTasks(goal, cat){
+ const map = {
+  plan: [`Definir meta medible: ${goal}`, `Reunir insumos necesarios`, `Construir primera versión`, `Verificar y registrar mejoras`],
+  code: [`Diseñar interfaz para: ${goal}`, `Implementar lógica y guardado local`, `Probar errores y casos límite`, `Verificar funcionamiento final`],
+  study: [`Resumir concepto clave: ${goal}`, `Resolver 2 ejemplos prácticos`, `Responder autoevaluación`, `Repasar puntos pendientes`],
+  content: [`Esquematizar puntos de: ${goal}`, `Redactar borrador completo`, `Revisar claridad y coherencia`, `Preparar versión final`],
+  checklist: [`Revisar criterios de: ${goal}`, `Ejecutar cada punto del control`, `Corregir hallazgos`, `Confirmar verificación`]
+ };
+ return map[cat] || map.plan;
+}
+
+function runProductiveCycle(isFresh = true, extraAngle = ""){
+ const rawGoal = $("goal").value.trim();
+ const goal = rawGoal || "Explorar un nuevo objetivo productivo y verificable";
+
+ const cat = $("category").value;
+ const detail = $("priority").value;
+ state.cycleCount++;
+
+ const keywords = extractKeywords(goal);
+ const deliverable = generateDeliverableText(goal, cat, detail, extraAngle);
+ const steps = buildActionTasks(goal, cat);
+
+ state.current = {
+  cycle: state.cycleCount,
+  baseGoal: isFresh || !state.current ? goal : state.current.baseGoal,
+  goal,
+  cat,
+  detail,
+  keywords,
+  deliverable,
+  steps,
+  at: new Date().toISOString()
+ };
+
+ $("deliverableBox").textContent = deliverable;
+ $("execBtn").disabled = false;
+
+ $("cycleTrace").textContent =
+  `CICLO #${state.cycleCount}\n` +
+  `• V → P: ${keywords.length} conceptos (${keywords.join(", ") || "general"}) · Categoría "${cat}"\n` +
+  `• I → A: Entregable generado (${state.rules.length} regla(s)) con ${steps.length} tareas listas\n` +
+  `• E → H: Pendiente de convertir a tareas y verificar` +
+  (extraAngle ? `\n• Pensamiento activo: ${extraAngle}` : ``);
+
+ setStatus(`Entregable listo (Ciclo #${state.cycleCount}).`);
+ if($("autoSpeak").checked) speakDeliverable();
+}
+
+function activateNewThought(){
+ state.activeThoughts++;
+ updateCounters();
+
+ const angles = [
+  "Enfoque de prototipo rápido y prueba inmediata",
+  "Enfoque de simplificación y eliminación de pasos innecesarios",
+  "Enfoque de conexión entre conceptos y ejemplos reales",
+  "Enfoque de validación rigurosa y detección de fallos"
+ ];
+ const chosenAngle = angles[(state.activeThoughts - 1) % angles.length];
+
+ if(window.IAH_SONIDO){
+  window.IAH_SONIDO.playCoreTone(5, 1.15, 0.45);
+ }
+
+ if($("syncMatterOnThought").checked && window.IAH_MATERIA){
+  window.IAH_MATERIA.openIllogicalCore();
+  window.IAH_MATERIA.start();
+ }
+
+ runProductiveCycle(false, chosenAngle);
+ setStatus(`Nuevo pensamiento #${state.activeThoughts} activado: ${chosenAngle}.`);
+
+ const annEl = $("announceNewThought");
+ if(annEl && annEl.checked && "speechSynthesis" in window){
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(lastAnswer);
-  u.lang = 'es-CO';
-  u.rate = 1.02;
+  const u = new SpeechSynthesisUtterance(`Nuevo pensamiento ${state.activeThoughts}: ${chosenAngle}`);
+  const chosen = voices.find(v => v.name === $("voiceSelect").value);
+  if(chosen) u.voice = chosen;
+  u.lang = chosen ? chosen.lang : "es-CO";
+  u.rate = Number($("rateRange").value || 1);
   speechSynthesis.speak(u);
-};
-$('stopRead').onclick = () => {
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-};
+ }
+}
 
-$('voice').onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    $('voiceInfo').textContent = 'Reconocimiento de voz no soportado en este navegador.';
-    return;
-  }
-  const r = new SR();
-  r.lang = 'es-CO';
-  r.interimResults = true;
-  const base = $('input').value ? $('input').value + ' ' : '';
-  r.onresult = e => {
-    let transcript = '';
-    for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
-    $('input').value = base + transcript;
+function executeAndTrack(){
+ if(!state.current) return;
+ state.current.steps.forEach(text => {
+  state.tasks.push({
+   id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+   text,
+   done: false
+  });
+ });
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+
+ state.history.push({
+  cycle: state.current.cycle,
+  goal: state.current.goal,
+  cat: state.current.cat,
+  at: new Date().toISOString()
+ });
+ saveJSON(KEYS.history, state.history);
+ renderHistory();
+
+ $("cycleTrace").textContent += `\n• E → H (Verificado): ${state.current.steps.length} tareas enviadas al Checklist.`;
+ $("execBtn").disabled = true;
+ setStatus("Tareas enviadas al Checklist y ciclo registrado.");
+}
+
+function nextIteration(){
+ if(!state.current){ runProductiveCycle(true); return; }
+ const nextGoal = `Iteración mejorada (V') de: ${state.current.baseGoal}`;
+ $("goal").value = nextGoal;
+ runProductiveCycle(false);
+}
+
+function renderModels(){
+ const q = ($("modelSearch").value || "").trim().toLowerCase();
+ const grid = $("modelsGrid");
+ grid.replaceChildren();
+
+ const sorted = [...state.models]
+  .filter(m => !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.includes(q))
+  .sort((a, b) => (b.uses || 0) - (a.uses || 0));
+
+ if(!sorted.length){ grid.textContent = "Sin coincidencias."; return; }
+
+ sorted.forEach(m => {
+  const card = document.createElement("div");
+  card.className = "card";
+  const top = document.createElement("div");
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = `${m.cat.toUpperCase()} · Usado ${m.uses || 0}x`;
+  const title = document.createElement("strong");
+  title.style.display = "block";
+  title.style.marginTop = "6px";
+  title.textContent = m.title;
+  const desc = document.createElement("p");
+  desc.style.marginTop = "4px";
+  desc.textContent = m.desc;
+  top.append(badge, title, desc);
+
+  const actions = document.createElement("div");
+  const useBtn = document.createElement("button");
+  useBtn.className = "primary";
+  useBtn.textContent = "Usar modelo";
+  useBtn.onclick = () => {
+   m.uses = (m.uses || 0) + 1;
+   saveJSON(KEYS.models, state.models);
+   renderModels();
+   $("category").value = m.cat;
+   $("goal").value = m.prompt;
+   document.querySelector('[data-view="studio"]').click();
+   $("goal").focus();
+   setStatus(`Modelo "${m.title}" cargado.`);
   };
-  r.onerror = e => $('voiceInfo').textContent = 'Error de voz: ' + e.error;
-  r.onend = () => $('voiceInfo').textContent = 'Dictado finalizado.';
-  r.start();
-  $('voiceInfo').textContent = 'Escuchando en español…';
+  actions.append(useBtn);
+
+  if(!m.id.startsWith("tpl-")){
+   const delBtn = document.createElement("button");
+   delBtn.className = "danger";
+   delBtn.textContent = "Eliminar";
+   delBtn.onclick = () => {
+    state.models = state.models.filter(x => x.id !== m.id);
+    saveJSON(KEYS.models, state.models);
+    renderModels();
+   };
+   actions.append(delBtn);
+  }
+  card.append(top, actions);
+  grid.append(card);
+ });
+}
+
+function addCustomModel(){
+ const title = $("newTplTitle").value.trim();
+ const cat = $("newTplCat").value;
+ const prompt = $("newTplPrompt").value.trim();
+ if(!title || !prompt){ setStatus("Completa nombre y plantilla."); return; }
+ state.models.push({ id: "custom-" + Date.now().toString(36), title, cat, uses: 1, desc: "Modelo personalizado.", prompt });
+ saveJSON(KEYS.models, state.models);
+ renderModels();
+ $("newTplTitle").value = "";
+ $("newTplPrompt").value = "";
+ setStatus(`Modelo "${title}" guardado.`);
+}
+
+function saveAsReusableModel(){
+ const goal = $("goal").value.trim();
+ if(!goal){ setStatus("Escribe un objetivo antes de guardarlo como modelo."); return; }
+ state.models.push({ id: "custom-" + Date.now().toString(36), title: goal.slice(0, 48), cat: $("category").value, uses: 1, desc: "Guardado desde el estudio.", prompt: goal });
+ saveJSON(KEYS.models, state.models);
+ renderModels();
+ setStatus("Guardado como modelo reutilizable.");
+}
+
+function saveDeliverable(){
+ if(!state.current){ setStatus("Genera primero un entregable."); return; }
+ state.deliverables.unshift({ title: state.current.goal, cat: state.current.cat, text: state.current.deliverable, at: new Date().toISOString() });
+ saveJSON(KEYS.deliverables, state.deliverables);
+ renderDeliverables();
+ setStatus("Entregable guardado.");
+}
+
+async function copyDeliverable(){
+ if(!state.current){ setStatus("No hay entregable para copiar."); return; }
+ try{ await navigator.clipboard.writeText(state.current.deliverable); setStatus("Copiado al portapapeles."); }
+ catch{ setStatus("No se pudo copiar automáticamente."); }
+}
+
+function renderDeliverables(){
+ $("deliverablesList").textContent = state.deliverables.length
+  ? state.deliverables.map((d, i) => `#${i + 1} · [${d.cat.toUpperCase()}] ${d.title}\n${d.text}`).join("\n\n==============================\n\n")
+  : "Aún no has guardado entregables.";
+}
+
+function renderTasks(){
+ const box = $("tasksBox");
+ box.replaceChildren();
+ if(!state.tasks.length){ box.textContent = "No hay tareas pendientes."; updateCounters(); return; }
+ state.tasks.forEach(t => {
+  const row = document.createElement("div");
+  row.className = "task" + (t.done ? " done" : "");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = t.done;
+  cb.onchange = () => { t.done = cb.checked; saveJSON(KEYS.tasks, state.tasks); renderTasks(); };
+  const span = document.createElement("span");
+  span.style.flex = "1";
+  span.textContent = t.text;
+  row.append(cb, span);
+  box.append(row);
+ });
+ updateCounters();
+}
+
+function addManualTask(){
+ const text = $("manualTask").value.trim();
+ if(!text) return;
+ state.tasks.push({ id: Date.now().toString(36), text, done: false });
+ $("manualTask").value = "";
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+}
+
+function clearCompletedTasks(){
+ state.tasks = state.tasks.filter(t => !t.done);
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+}
+
+function addRule(){
+ const text = $("ruleInput").value.trim();
+ if(!text) return;
+ state.rules.push(text);
+ $("ruleInput").value = "";
+ saveJSON(KEYS.rules, state.rules);
+ renderRules();
+ setStatus("Regla incorporada.");
+}
+
+function renderRules(){
+ $("rulesBox").textContent = state.rules.length ? state.rules.map((r, i) => `${i + 1}. ${r}`).join("\n") : "Sin reglas activas.";
+}
+
+function renderHistory(){
+ $("historyBox").textContent = state.history.length
+  ? state.history.slice().reverse().map(h => `Ciclo #${h.cycle} [${h.cat}] — ${h.goal} (${h.at})`).join("\n")
+  : "Sin historial registrado.";
+}
+
+function clearHistory(){
+ if(!confirm("¿Borrar el historial de ciclos?")) return;
+ state.history = [];
+ saveJSON(KEYS.history, state.history);
+ renderHistory();
+}
+
+function exportAll(){
+ const payload = {
+  exportedAt: new Date().toISOString(),
+  models: state.models,
+  deliverables: state.deliverables,
+  tasks: state.tasks,
+  rules: state.rules,
+  history: state.history
+ };
+ const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "IAH_unificado.json";
+ a.click();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let voices = [];
+function populateVoices(){
+ if(!("speechSynthesis" in window)) { setVoiceStatus("Voz no disponible en este navegador."); return; }
+ voices = speechSynthesis.getVoices();
+ const sel = $("voiceSelect");
+ sel.replaceChildren();
+ const list = voices.filter(v => /es/i.test(v.lang));
+ (list.length ? list : voices).forEach(v => {
+  const o = document.createElement("option");
+  o.value = v.name;
+  o.textContent = `${v.name} (${v.lang})`;
+  sel.append(o);
+ });
+}
+if("speechSynthesis" in window){ populateVoices(); speechSynthesis.onvoiceschanged = populateVoices; }
+function updateRate(){ $("rateVal").textContent = Number($("rateRange").value || 1).toFixed(2) + "x"; }
+
+function speakDeliverable(){
+ if(!state.current || !("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const u = new SpeechSynthesisUtterance(state.current.deliverable);
+ const chosen = voices.find(v => v.name === $("voiceSelect").value);
+ if(chosen) u.voice = chosen;
+ u.lang = chosen ? chosen.lang : "es-CO";
+ u.rate = Number($("rateRange").value || 1);
+ u.onstart = () => setVoiceStatus("🔊 Leyendo...");
+ u.onend = () => setVoiceStatus("Lectura finalizada.");
+ speechSynthesis.speak(u);
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+ setVoiceStatus("Voz detenida.");
+}
+
+function listen(){
+ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!SR){ setVoiceStatus("Dictado por voz no disponible en este navegador."); return; }
+ const r = new SR();
+ r.lang = "es-CO";
+ r.onstart = () => setVoiceStatus("🎙 Escuchando...");
+ r.onresult = e => {
+  $("goal").value = e.results[0][0].transcript;
+  setVoiceStatus("🎙 Objetivo capturado.");
+  runProductiveCycle(true);
+ };
+ r.onerror = () => setVoiceStatus("No se pudo capturar la voz.");
+ r.start();
+}
+
+window.IAH_THOUGHT = {
+ activate(index){
+  state.activeThoughts++;
+  updateCounters();
+  if(window.IAH_SONIDO){
+   window.IAH_SONIDO.playCoreTone(index, 1.0, 0.36);
+  }
+  setStatus(`Núcleo sincronizado (#${index + 1}) · Pensamiento activo #${state.activeThoughts}`);
+ }
 };
 
-// Motor de ciclos adaptables con AbortController
-function buildCycleSteps(goal, depth, domain) {
-  const dom = domain === 'auto' ? detectDomain(goal) : domain;
-  const domainHint = {
-    code: 'Definir estructura de archivos, interfaz, flujo de datos y pruebas de borde.',
-    study: 'Extraer conceptos centrales, relaciones clave, ejemplos y autoevaluación.',
-    project: 'Delimitación de alcance, recursos, hitos y criterios de calidad.'
-  }[dom];
+renderModels();
+renderDeliverables();
+renderTasks();
+renderRules();
+renderHistory();
+updateCounters();
 
-  const base = [
-    { name: 'α · Clarificar intención', detail: `Transformar "${goal}" en un resultado verificable.` },
-    { name: 'β · Contexto y restricciones', detail: `${domainHint} (${memory.length} recuerdos y ${feedback.length} reglas consultadas).` },
-    { name: 'γ · Arquitectura de acción', detail: 'Ordenar subtareas por dependencia e impacto.' },
-    { name: 'δ · Construcción del entregable', detail: 'Producir la primera versión funcional o borrador completo.' },
-    { name: '√ · Verificación crítica', detail: 'Comprobar coherencia, errores posibles y cumplimiento de reglas.' },
-    { name: 'Ω · Síntesis e integración', detail: 'Preparar checklist ejecutable y próximos pasos.' }
+Object.assign(window, {
+ runProductiveCycle, activateNewThought, executeAndTrack, nextIteration,
+ renderModels, addCustomModel, saveAsReusableModel, saveDeliverable,
+ copyDeliverable, addManualTask, clearCompletedTasks, addRule,
+ clearHistory, exportAll, speakDeliverable, stopVoice, listen, updateRate
+});
+
+try { localStorage.setItem("IAH_UNI_HEALTHCHECK", "1"); localStorage.removeItem("IAH_UNI_HEALTHCHECK"); }
+catch { setStatus("Almacenamiento local restringido: las funciones siguen activas, pero no persistirán datos."); }
+</script>
+
+<script>
+/* =========================================================
+   IAH ∞ — MOTOR DE NÚCLEOS ILÓGICOS Y MATERIA
+========================================================= */
+function instalarNucleosIAH() {
+  if (document.getElementById("IAH_MATERIA_ENGINE")) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+  #IAH_MATERIA_ENGINE {
+    background:linear-gradient(145deg,#101c32,#080b18);
+    border:1px solid #3b6580;
+    border-radius:20px;
+    padding:16px;
+    margin:16px 0;
+    color:#e8faff;
+    font-family:system-ui,-apple-system,Arial,sans-serif;
+  }
+  #IAH_MATERIA_ENGINE h2 { text-align:center; color:#54f1e2; margin-top:0; }
+  #IAH_MATERIA_ENGINE canvas {
+    display:block; width:100%; height:290px;
+    background:#050b17; border:1px solid #24516a; border-radius:14px;
+  }
+  #IAH_MATERIA_ENGINE button {
+    background:#123d50; border:1px solid #54f1e2; border-radius:9px;
+    color:white; padding:10px 12px; margin:4px; cursor:pointer; font-weight:650;
+  }
+  #IAH_MATERIA_ENGINE button:active { background:#087c83; }
+  #IAH_MATERIA_ENGINE .controls { display:flex; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  #IAH_MATERIA_ENGINE .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  #IAH_MATERIA_ENGINE .metric { background:#14253b; padding:11px; border-radius:9px; font-size:12px; }
+  #IAH_MATERIA_ENGINE .metric strong { display:block; color:#54f1e2; font-size:18px; margin-top:5px; }
+  #IAH_MATERIA_ENGINE .status { color:#54f1e2; text-align:center; padding:10px; font-size:13px; }
+  #IAH_MATERIA_ENGINE input { width:100%; accent-color:#54f1e2; }
+  `;
+  document.head.appendChild(style);
+
+  const panel = document.createElement("section");
+  panel.id = "IAH_MATERIA_ENGINE";
+  panel.innerHTML = `
+    <h2>⚛ IAH ∞ · APERTURA DE NÚCLEOS</h2>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Motor de exploración lógica, campos y materia simulada</p>
+    <canvas id="iahMatterCanvas"></canvas>
+    <div class="status" id="iahMatterStatus">Núcleos preparados · Esperando activación</div>
+    <div class="controls">
+      <button id="iahMatterStart" type="button">ACTIVAR MATERIA</button>
+      <button id="iahMatterPause" type="button">PAUSAR</button>
+      <button id="iahMatterReset" type="button">REINICIAR</button>
+      <button id="iahMatterExplore" type="button">ABRIR NÚCLEO ILÓGICO</button>
+    </div>
+    <div style="margin-top:14px">
+      <label for="iahFreq">Frecuencia de onda: <span id="iahFreqValue">2.0</span></label>
+      <input id="iahFreq" type="range" min="0.2" max="8" step="0.1" value="2">
+      <label for="iahForce" style="display:block;margin-top:8px">Interacción material: <span id="iahForceValue">1.0</span></label>
+      <input id="iahForce" type="range" min="0.1" max="3" step="0.1" value="1">
+    </div>
+    <div class="metrics">
+      <div class="metric">PARTÍCULAS<strong id="iahParticles">0</strong></div>
+      <div class="metric">ENERGÍA SIMULADA<strong id="iahEnergy">0</strong></div>
+      <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
+      <div class="metric">NÚCLEOS ACTIVOS<strong id="iahActive">0</strong></div>
+    </div>
+    <div class="status" id="iahHypothesis">Sin hipótesis exploradas</div>
+  `;
+
+  const footerEl = document.querySelector("footer");
+  const target = document.getElementById("IAH_THOUGHT_ENGINE") || document.body;
+  if (footerEl && footerEl.parentNode === target) {
+    target.insertBefore(panel, footerEl);
+  } else {
+    target.appendChild(panel);
+  }
+
+  const q = id => panel.querySelector("#" + id);
+  const canvas = q("iahMatterCanvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const CORE_NAMES = [
+    "PERCEPCIÓN", "RAZONAMIENTO", "NÚCLEO ILÓGICO", "CAMPO DE ONDAS",
+    "MATERIA", "TRANSFORMACIÓN", "VERIFICACIÓN", "COORDINACIÓN"
   ];
 
-  if (depth === 'fast') return [base[0], base[2], base[3], base[5]];
-  if (depth === 'deep') {
-    return [
-      base[0],
-      base[1],
-      { name: 'β2 · Análisis de riesgos', detail: 'Anticipar fallos comunes, bloqueos de tiempo o falta de datos.' },
-      base[2],
-      base[3],
-      base[4],
-      { name: '√2 · Métricas de éxito', detail: 'Definir cómo medir objetivamente que el resultado funciona.' },
-      base[5]
-    ];
-  }
-  return base;
-}
-
-function sleepAbortable(ms, signal) {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) return reject(new DOMException('Abortado', 'AbortError'));
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener('abort', () => {
-      clearTimeout(t);
-      reject(new DOMException('Abortado', 'AbortError'));
-    }, { once: true });
-  });
-}
-
-$('runCycle').onclick = async () => {
-  const goal = $('goal').value.trim();
-  if (!goal) {
-    $('cycleResult').textContent = 'Escribe un objetivo primero.';
-    return;
-  }
-  if (cycleController) cycleController.abort();
-  cycleController = new AbortController();
-  const { signal } = cycleController;
-
-  $('runCycle').disabled = true;
-  const depth = $('depth').value;
-  const domain = $('domain').value;
-  const resolvedDom = domain === 'auto' ? detectDomain(goal) : domain;
-  const steps = buildCycleSteps(goal, depth, domain);
-  const relevant = findRelevantContext(goal);
-
-  const box = $('steps');
-  box.replaceChildren();
-  let out = `OBJETIVO: ${goal}\nDOMINIO: ${resolvedDom.toUpperCase()} · PROFUNDIDAD: ${depth.toUpperCase()}\n\nFASES EJECUTADAS:\n`;
-  lastCycleTasks = [];
-
-  try {
-    for (let i = 0; i < steps.length; i++) {
-      const st = steps[i];
-      const row = document.createElement('div');
-      row.className = 'step active';
-      row.textContent = `${st.name} — ${st.detail}`;
-      box.append(row);
-      $('phase').textContent = st.name;
-
-      await sleepAbortable(140, signal);
-      row.className = 'step done';
-      out += `${i + 1}. ${st.name}: ${st.detail}\n`;
-      lastCycleTasks.push(`[${resolvedDom}] ${st.name.replace(/^.+·\s*/, '')}: ${goal.slice(0, 60)}`);
-    }
-
-    if (relevant.length) {
-      out += `\nMEMORIA INTEGRADA EN ESTE CICLO:\n`;
-      relevant.forEach(m => { out += `• [${m.tag || 'general'}] ${m.text}\n`; });
-    }
-    if (feedback.length) {
-      out += `\nREGLAS DE APRENDIZAJE APLICADAS:\n`;
-      feedback.forEach(f => { out += `• ${f.text}\n`; });
-    }
-
-    out += `\nPLAN ACCIONABLE GENERADO:\n`;
-    out += `1. Alcance mínimo: define exactamente qué debe existir al terminar "${goal}".\n`;
-    out += `2. Ejecución guiada: completa las ${lastCycleTasks.length} tareas generadas en la pestaña Laboratorio.\n`;
-    out += `3. Revisión: valida cada punto antes de expandir funciones.\n\n`;
-    out += `VERIFICACIÓN TRANSPARENTE:\nCiclo generado localmente en este navegador. No se modificó código externo ni se realizaron envíos automáticos.`;
-
-    lastCycle = out;
-    $('cycleResult').textContent = out;
-    $('phase').textContent = 'Ω · Ciclo completado con éxito';
-  } catch (e) {
-    if (e.name === 'AbortError') {
-      $('phase').textContent = '⏹ Ciclo detenido al instante';
-      $('cycleResult').textContent = out + '\n[Ciclo interrumpido por la persona]';
-    }
-  } finally {
-    $('runCycle').disabled = false;
-  }
-};
-
-$('stopCycle').onclick = () => {
-  if (cycleController) cycleController.abort();
-};
-
-$('saveResult').onclick = () => {
-  if (!lastCycle) return alert('Ejecuta un ciclo primero.');
-  memory.push({ id: uid(), text: lastCycle, tag: 'ciclo', at: new Date().toISOString() });
-  saveStore(K.mem, memory);
-  renderMemory();
-  $('phase').textContent = 'Resultado guardado en memoria';
-};
-
-$('sendToTasks').onclick = () => {
-  if (!lastCycleTasks.length) return alert('Ejecuta un ciclo primero para generar tareas.');
-  lastCycleTasks.forEach(t => tasks.push({ id: uid(), text: t, done: false }));
-  saveStore(K.tasks, tasks);
-  renderTasks();
-  tab('tools');
-};
-
-$('copyResult').onclick = async () => {
-  if (!lastCycle) return;
-  try {
-    await navigator.clipboard.writeText(lastCycle);
-    $('phase').textContent = 'Resultado copiado al portapapeles';
-  } catch {
-    alert('No se pudo copiar automáticamente.');
-  }
-};
-
-// Laboratorio: Calculadora y Checklist
-$('runCalc').onclick = () => {
-  try {
-    const val = safeCalc($('calcExpr').value);
-    $('calcOut').textContent = 'Resultado: ' + val;
-  } catch (e) {
-    $('calcOut').textContent = 'Error: ' + e.message;
-  }
-};
-$('calcExpr').onkeydown = e => { if (e.key === 'Enter') $('runCalc').click(); };
-
-function renderTasks() {
-  const box = $('taskList');
-  box.replaceChildren();
-  if (!tasks.length) {
-    box.textContent = 'No hay tareas aún.';
-    updateStats();
-    return;
-  }
-  tasks.forEach(t => {
-    const row = document.createElement('div');
-    row.className = 'check-item' + (t.done ? ' checked' : '');
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = t.done;
-    cb.onchange = () => {
-      t.done = cb.checked;
-      saveStore(K.tasks, tasks);
-      renderTasks();
-    };
-    const span = document.createElement('span');
-    span.style.flex = '1';
-    span.textContent = t.text;
-    const del = document.createElement('button');
-    del.className = 'alt';
-    del.style.padding = '4px 9px';
-    del.textContent = '×';
-    del.onclick = () => {
-      tasks = tasks.filter(x => x.id !== t.id);
-      saveStore(K.tasks, tasks);
-      renderTasks();
-    };
-    row.append(cb, span, del);
-    box.append(row);
-  });
-  updateStats();
-}
-
-$('addTaskBtn').onclick = () => {
-  const text = $('newTaskInput').value.trim();
-  if (!text) return;
-  tasks.push({ id: uid(), text, done: false });
-  $('newTaskInput').value = '';
-  saveStore(K.tasks, tasks);
-  renderTasks();
-};
-$('newTaskInput').onkeydown = e => { if (e.key === 'Enter') $('addTaskBtn').click(); };
-$('clearDoneTasks').onclick = () => {
-  tasks = tasks.filter(t => !t.done);
-  saveStore(K.tasks, tasks);
-  renderTasks();
-};
-
-// Memoria con etiquetas, búsqueda y respaldo JSON
-function renderMemory() {
-  const q = $('memSearch').value.trim().toLowerCase();
-  const box = $('memList');
-  box.replaceChildren();
-  const filtered = memory.filter(m =>
-    !q || m.text.toLowerCase().includes(q) || (m.tag || '').toLowerCase().includes(q)
-  );
-  if (!filtered.length) {
-    box.textContent = memory.length ? 'Sin coincidencias para el filtro.' : 'Memoria vacía.';
-    updateStats();
-    return;
-  }
-  filtered.slice().reverse().forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'step';
-    const info = document.createElement('div');
-    info.style.flex = '1';
-    const badge = document.createElement('span');
-    badge.className = 'pill';
-    badge.style.marginRight = '6px';
-    badge.textContent = item.tag || 'general';
-    const txt = document.createElement('span');
-    txt.textContent = item.text;
-    info.append(badge, txt);
-
-    const del = document.createElement('button');
-    del.className = 'alt';
-    del.textContent = 'Eliminar';
-    del.onclick = () => {
-      memory = memory.filter(x => x.id !== item.id);
-      saveStore(K.mem, memory);
-      renderMemory();
-    };
-    row.append(info, del);
-    box.append(row);
-  });
-  updateStats();
-}
-
-$('addMemory').onclick = () => {
-  const text = $('memInput').value.trim();
-  if (!text) return;
-  const tag = $('memTag').value.trim().toLowerCase() || 'general';
-  memory.push({ id: uid(), text, tag, at: new Date().toISOString() });
-  if (!saveStore(K.mem, memory)) {
-    memory.pop();
-    return alert('No se pudo guardar en el navegador.');
-  }
-  $('memInput').value = '';
-  renderMemory();
-};
-$('memSearch').oninput = renderMemory;
-$('wipeMemory').onclick = () => {
-  if (confirm('¿Borrar toda la memoria local?')) {
-    memory = [];
-    saveStore(K.mem, memory);
-    renderMemory();
-  }
-};
-
-// Exportar / Importar respaldo completo
-$('exportData').onclick = () => {
-  const payload = {
-    version: 'IAH-1000',
-    exportedAt: new Date().toISOString(),
-    memory,
-    feedback,
-    tasks
+  const mState = {
+    running: false, frame: 0, particles: [],
+    frequency: 2, interaction: 1, amplitude: 0.7, coupling: 0.8,
+    hypothesis: 0, activeCores: 0, lastTime: 0, width: 0, height: 0
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `iah-nucleo-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
-$('importBtn').onclick = () => $('importFile').click();
-$('importFile').onchange = async e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (Array.isArray(data.memory)) memory = data.memory;
-    if (Array.isArray(data.feedback)) feedback = data.feedback;
-    if (Array.isArray(data.tasks)) tasks = data.tasks;
-    saveStore(K.mem, memory);
-    saveStore(K.fb, feedback);
-    saveStore(K.tasks, tasks);
-    renderMemory();
-    renderFeedback();
-    renderTasks();
-    alert('Respaldo importado correctamente.');
-  } catch {
-    alert('El archivo JSON no tiene un formato válido de IAH.');
-  }
-  e.target.value = '';
-};
 
-// Aprendizaje por reglas
-function renderFeedback() {
-  const box = $('feedbackList');
-  box.replaceChildren();
-  if (!feedback.length) {
-    box.textContent = 'Sin reglas activas todavía.';
-    updateStats();
-    return;
+  function createParticles() {
+    mState.particles = [];
+    const count = 34;
+    for (let i = 0; i < count; i++) {
+      mState.particles.push({
+        x: Math.random() * mState.width,
+        y: Math.random() * mState.height,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2,
+        mass: 0.8 + Math.random() * 0.7,
+        radius: 3 + Math.random() * 2,
+        phase: Math.random() * Math.PI * 2,
+        fx: 0, fy: 0
+      });
+    }
+    q("iahParticles").textContent = count;
   }
-  feedback.forEach(item => {
-    const row = document.createElement('div');
-    row.className = 'step';
-    const txt = document.createElement('span');
-    txt.style.flex = '1';
-    txt.textContent = item.text;
-    const del = document.createElement('button');
-    del.className = 'alt';
-    del.textContent = 'Eliminar';
-    del.onclick = () => {
-      feedback = feedback.filter(x => x.id !== item.id);
-      saveStore(K.fb, feedback);
-      renderFeedback();
-    };
-    row.append(txt, del);
-    box.append(row);
-  });
-  updateStats();
+
+  function updateLabels() {
+    mState.frequency = Number(q("iahFreq").value);
+    mState.interaction = Number(q("iahForce").value);
+    mState.coupling = mState.interaction;
+    q("iahFreqValue").textContent = mState.frequency.toFixed(1);
+    q("iahForceValue").textContent = mState.interaction.toFixed(1);
+  }
+
+  function activateCore(index) {
+    mState.activeCores = index + 1;
+    const coreLabel = CORE_NAMES[index] || "NÚCLEO";
+    q("iahActive").textContent = `${mState.activeCores} (${coreLabel})`;
+    if (window.IAH_THOUGHT) window.IAH_THOUGHT.activate(index);
+  }
+
+  function openIllogicalCore() {
+    mState.hypothesis++;
+    const hypotheses = [
+      { name: "Resonancia de campo", frequency: 1.4, coupling: 1.2, amplitude: 0.9 },
+      { name: "Agrupación dinámica", frequency: 2.8, coupling: 1.8, amplitude: 0.5 },
+      { name: "Dispersión de partículas", frequency: 4.5, coupling: 0.4, amplitude: 1.2 },
+      { name: "Oscilación de materia", frequency: 6.2, coupling: 0.9, amplitude: 1.5 },
+      { name: "Equilibrio de campo", frequency: 0.8, coupling: 1.5, amplitude: 0.3 }
+    ];
+    const selected = hypotheses[Math.floor(Math.random() * hypotheses.length)];
+    mState.frequency = selected.frequency;
+    mState.coupling = selected.coupling;
+    mState.interaction = selected.coupling;
+    mState.amplitude = selected.amplitude;
+    q("iahFreq").value = mState.frequency;
+    q("iahForce").value = mState.coupling;
+    q("iahFreqValue").textContent = mState.frequency.toFixed(1);
+    q("iahForceValue").textContent = mState.interaction.toFixed(1);
+    q("iahHypothesis").textContent = "HIPÓTESIS " + mState.hypothesis + " · " + selected.name;
+    q("iahMatterStatus").textContent = "Núcleo ilógico explorando una configuración nueva";
+    activateCore(2);
+    return selected;
+  }
+
+  function calculateForces(time) {
+    const p = mState.particles;
+    for (const a of p) {
+      a.fx = 0;
+      a.fy = 0;
+      const wave = mState.amplitude * Math.sin(time * mState.frequency * 0.001 + a.phase + a.x * 0.012);
+      a.fy += wave * 0.35;
+      a.fx += (mState.width / 2 - a.x) * 0.0008;
+      a.fy += (mState.height / 2 - a.y) * 0.0008;
+    }
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        const a = p[i], b = p[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.sqrt(dx * dx + dy * dy + 0.01);
+        let force = mState.interaction * mState.coupling * (dist - 42) * 0.0009;
+        force = Math.max(-0.035, Math.min(0.035, force));
+        const fx = force * dx / dist, fy = force * dy / dist;
+        a.fx += fx; a.fy += fy;
+        b.fx -= fx; b.fy -= fy;
+      }
+    }
+  }
+
+  function integrate() {
+    for (const a of mState.particles) {
+      a.vx = (a.vx + a.fx / a.mass) * 0.985;
+      a.vy = (a.vy + a.fy / a.mass) * 0.985;
+      a.x += a.vx;
+      a.y += a.vy;
+      if (a.x < a.radius || a.x > mState.width - a.radius) {
+        a.vx *= -0.85;
+        a.x = Math.max(a.radius, Math.min(mState.width - a.radius, a.x));
+      }
+      if (a.y < a.radius || a.y > mState.height - a.radius) {
+        a.vy *= -0.85;
+        a.y = Math.max(a.radius, Math.min(mState.height - a.radius, a.y));
+      }
+    }
+  }
+
+  function analyzeMatter() {
+    const p = mState.particles;
+    let kineticEnergy = 0, coherence = 0, pairs = 0;
+    for (const a of p) kineticEnergy += 0.5 * a.mass * (a.vx * a.vx + a.vy * a.vy);
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        if (Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) < 65) coherence++;
+        pairs++;
+      }
+    }
+    const percentage = pairs ? (coherence / pairs) * 100 : 0;
+    const valid = Number.isFinite(kineticEnergy) && Number.isFinite(percentage);
+    q("iahEnergy").textContent = valid ? kineticEnergy.toFixed(3) : "ERROR";
+    q("iahCoherence").textContent = valid ? percentage.toFixed(1) + "%" : "ERROR";
+    return { energy: kineticEnergy, coherence: percentage, valid };
+  }
+
+  function drawMatter(time) {
+    ctx.clearRect(0, 0, mState.width, mState.height);
+    ctx.fillStyle = "#050b17";
+    ctx.fillRect(0, 0, mState.width, mState.height);
+    const p = mState.particles;
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        const dist = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
+        if (dist < 65) {
+          ctx.beginPath();
+          ctx.moveTo(p[i].x, p[i].y);
+          ctx.lineTo(p[j].x, p[j].y);
+          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 65) * 0.45})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.beginPath();
+    for (let x = 0; x < mState.width; x += 3) {
+      const y = mState.height / 2 + Math.sin(x * 0.025 + time * mState.frequency * 0.002) * 24 * mState.amplitude;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = "rgba(165,139,255,0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    for (const a of p) {
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#54f1e2";
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = "#54f1e2";
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function loop(time) {
+    if (!mState.running) return;
+    const delta = mState.lastTime ? Math.min((time - mState.lastTime) / 16.67, 2) : 1;
+    mState.lastTime = time;
+    calculateForces(time);
+    const steps = Math.max(1, Math.ceil(delta));
+    for (let i = 0; i < steps; i++) integrate();
+    drawMatter(time);
+    if (mState.frame % 8 === 0) { const an = analyzeMatter(); if(an && an.valid && window.IAH_SONIDO) window.IAH_SONIDO.pulseByEnergy(an.energy); }
+    mState.frame++;
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (mState.running) return;
+    mState.running = true;
+    mState.lastTime = 0;
+    q("iahMatterStatus").textContent = "Motor material activo · Calculando interacciones";
+    activateCore(4);
+    requestAnimationFrame(loop);
+  }
+
+  function pause() {
+    mState.running = false;
+    mState.lastTime = 0;
+    q("iahMatterStatus").textContent = "Simulación pausada";
+  }
+
+  function reset() {
+    pause();
+    mState.frame = 0;
+    mState.hypothesis = 0;
+    createParticles();
+    drawMatter(0);
+    analyzeMatter();
+    q("iahHypothesis").textContent = "Sistema reiniciado";
+    q("iahMatterStatus").textContent = "Núcleos reiniciados y preparados";
+    mState.activeCores = 0;
+    q("iahActive").textContent = "0";
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    mState.width = Math.max(1, rect.width);
+    mState.height = Math.max(1, rect.height);
+    canvas.width = Math.round(mState.width * ratio);
+    canvas.height = Math.round(mState.height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drawMatter(mState.frame);
+  }
+
+  q("iahMatterStart").onclick = start;
+  q("iahMatterPause").onclick = pause;
+  q("iahMatterReset").onclick = reset;
+  q("iahMatterExplore").onclick = () => { openIllogicalCore(); start(); };
+  q("iahFreq").oninput = updateLabels;
+  q("iahForce").oninput = updateLabels;
+  window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+
+  window.IAH_MATERIA = {
+    start, pause, reset, openIllogicalCore, calculateForces, integrate, analyzeMatter, activateCore,
+    getState: () => ({
+      running: mState.running,
+      particles: mState.particles.length,
+      frequency: mState.frequency,
+      interaction: mState.interaction,
+      hypothesis: mState.hypothesis,
+      activeCores: mState.activeCores
+    })
+  };
+
+  resize();
+  createParticles();
+  drawMatter(0);
+  analyzeMatter();
 }
 
-$('addFeedback').onclick = () => {
-  const text = $('feedback').value.trim();
-  if (!text) return;
-  feedback.push({ id: uid(), text, at: new Date().toISOString() });
-  if (!saveStore(K.fb, feedback)) {
-    feedback.pop();
-    return alert('No se pudo guardar.');
-  }
-  $('feedback').value = '';
-  renderFeedback();
-};
+/* =========================================================
+   IAH ∞ — SINTETIZADOR ELECTRÓNICO POR NÚCLEO (Web Audio API)
+========================================================= */
+window.IAH_SONIDO = (() => {
+ const CORE_PROFILES = [
+  { index: 0, name: "PERCEPCIÓN", freq: 220.0, type: "sine", vibRate: 4.0, vibDepth: 4 },
+  { index: 1, name: "RAZONAMIENTO", freq: 277.18, type: "triangle", vibRate: 5.5, vibDepth: 6 },
+  { index: 2, name: "NÚCLEO ILÓGICO", freq: 369.99, type: "sawtooth", vibRate: 9.0, vibDepth: 18 },
+  { index: 3, name: "CAMPO DE ONDAS", freq: 329.63, type: "sine", vibRate: 6.5, vibDepth: 11 },
+  { index: 4, name: "MATERIA", freq: 196.0, type: "triangle", vibRate: 3.5, vibDepth: 5 },
+  { index: 5, name: "TRANSFORMACIÓN", freq: 440.0, type: "sawtooth", vibRate: 7.2, vibDepth: 12 },
+  { index: 6, name: "VERIFICACIÓN", freq: 493.88, type: "sine", vibRate: 3.0, vibDepth: 3 },
+  { index: 7, name: "COORDINACIÓN", freq: 587.33, type: "triangle", vibRate: 5.0, vibDepth: 7 }
+ ];
 
-// Conexión externa
-$('endpoint').value = localStorage.getItem(K.url) || '';
-$('saveEndpoint').onclick = () => {
-  try {
-    const u = new URL($('endpoint').value.trim());
-    if (u.protocol !== 'https:' && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1') throw Error();
-    localStorage.setItem(K.url, u.href.replace(/\/$/, ''));
-    $('connInfo').textContent = 'Endpoint guardado.';
-    $('status').textContent = 'Endpoint configurado · Pendiente de prueba';
-  } catch {
-    $('connInfo').textContent = 'Introduce una URL HTTPS válida o localhost.';
-  }
-};
-$('disconnect').onclick = () => {
-  localStorage.removeItem(K.url);
-  $('endpoint').value = '';
-  $('connInfo').textContent = 'Desconectado. Modo local activo.';
-  $('status').textContent = 'Núcleo local activo · IA externa desconectada';
-};
-$('testEndpoint').onclick = async () => {
-  try {
-    const u = localStorage.getItem(K.url);
-    if (!u) throw Error('Guarda primero el endpoint');
-    const r = await fetch(u, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Responde IAH conectada.', memory: [], feedback: [] })
-    });
-    if (!r.ok) throw Error('HTTP ' + r.status);
-    const d = await r.json();
-    if (typeof d.reply !== 'string') throw Error('Respuesta sin campo reply');
-    $('connInfo').textContent = 'Conexión verificada correctamente.';
-    $('status').textContent = 'Servidor conectado y operativo';
-  } catch (e) {
-    $('connInfo').textContent = 'No se pudo verificar: ' + e.message;
-  }
-};
+ let ctx = null;
+ let masterGain = null;
+ let lastEnergyPulse = 0;
 
-renderMemory();
-renderFeedback();
-renderTasks();
-updateStats();
+ function getVolume(){
+  const el = document.getElementById("synthVol");
+  return el ? Number(el.value) : 0.35;
+ }
+
+ function isEnabled(){
+  const el = document.getElementById("synthEnabled");
+  return el ? el.checked : true;
+ }
+
+ function ensureAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!ctx){
+   ctx = new AC();
+   masterGain = ctx.createGain();
+   masterGain.gain.value = getVolume();
+   masterGain.connect(ctx.destination);
+  }
+  if(ctx.state === "suspended"){
+   ctx.resume().catch(() => {});
+  }
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(getVolume(), ctx.currentTime, 0.02);
+  }
+  return ctx;
+ }
+
+ function setVolume(val){
+  const clamped = Math.max(0, Math.min(1, Number(val)));
+  const el = document.getElementById("synthVol");
+  const label = document.getElementById("synthVolVal");
+  if(el) el.value = String(clamped);
+  if(label) label.textContent = Math.round(clamped * 100) + "%";
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(clamped, ctx.currentTime, 0.02);
+  }
+ }
+
+ function playCoreTone(coreIndex, energyFactor = 1, durationSec = 0.42){
+  if(!isEnabled()) return;
+  const audioCtx = ensureAudio();
+  if(!audioCtx || !masterGain) return;
+
+  const profile = CORE_PROFILES[coreIndex % CORE_PROFILES.length] || CORE_PROFILES[0];
+  const now = audioCtx.currentTime;
+  const scale = Math.max(0.75, Math.min(1.65, 0.85 + energyFactor * 0.15));
+  const baseFreq = profile.freq * scale;
+
+  const osc = audioCtx.createOscillator();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const env = audioCtx.createGain();
+
+  osc.type = profile.type;
+  osc.frequency.setValueAtTime(baseFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(80, baseFreq * 1.06), now + durationSec * 0.65);
+
+  lfo.type = "sine";
+  lfo.frequency.setValueAtTime(profile.vibRate, now);
+  lfoGain.gain.setValueAtTime(profile.vibDepth, now);
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(Math.min(4200, baseFreq * 4.5), now);
+
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.linearRampToValueAtTime(0.28, now + 0.03);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+  osc.connect(filter);
+  filter.connect(env);
+  env.connect(masterGain);
+
+  osc.start(now);
+  lfo.start(now);
+  osc.stop(now + durationSec + 0.02);
+  lfo.stop(now + durationSec + 0.02);
+ }
+
+ function pulseByEnergy(energy){
+  const waveEl = document.getElementById("waveSyncAudio");
+  if(!waveEl || !waveEl.checked || !isEnabled()) return;
+  const now = performance.now();
+  if(now - lastEnergyPulse < 260) return;
+  lastEnergyPulse = now;
+  const norm = Math.max(0.6, Math.min(1.8, 0.7 + Number(energy || 0) * 0.12));
+  playCoreTone(3, norm, 0.16);
+ }
+
+ function testAllCores(){
+  ensureAudio();
+  CORE_PROFILES.forEach((p, i) => {
+   setTimeout(() => {
+    playCoreTone(p.index, 1.0, 0.28);
+    if(typeof setStatus === "function"){
+     setStatus(`Probando vibración · ${p.name} (${p.freq.toFixed(1)} Hz · ${p.vibRate} Hz vib)`);
+    }
+   }, i * 210);
+  });
+ }
+
+ function muteAll(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+  }
+  if(typeof setVoiceStatus === "function") setVoiceStatus("🔇 Audio y voz silenciados.");
+ }
+
+ function renderCoreChips(){
+  const grid = document.getElementById("coreFreqGrid");
+  if(!grid) return;
+  grid.replaceChildren();
+  CORE_PROFILES.forEach(p => {
+   const chip = document.createElement("div");
+   chip.className = "core-chip";
+   const title = document.createElement("strong");
+   title.textContent = `${p.index + 1}. ${p.name}`;
+   const info = document.createElement("span");
+   info.textContent = `${p.freq.toFixed(1)} Hz · ${p.type} · vib ${p.vibRate} Hz`;
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.textContent = "🔊 Vibrar";
+   btn.onclick = () => {
+    setVolume(getVolume() || 0.35);
+    playCoreTone(p.index, 1.0, 0.45);
+   };
+   chip.append(title, info, btn);
+   grid.append(chip);
+  });
+ }
+
+ document.addEventListener("DOMContentLoaded", () => {
+  renderCoreChips();
+  const volEl = document.getElementById("synthVol");
+  if(volEl){
+   volEl.oninput = () => setVolume(volEl.value);
+  }
+ });
+
+ return {
+  profiles: CORE_PROFILES,
+  playCoreTone,
+  pulseByEnergy,
+  testAllCores,
+  setVolume,
+  muteAll
+ };
+})();
+if(document.readyState !== "loading"){
+ const grid = document.getElementById("coreFreqGrid");
+ if(grid && !grid.children.length){
+  const volEl = document.getElementById("synthVol");
+  if(volEl) volEl.oninput = () => window.IAH_SONIDO.setVolume(volEl.value);
+  window.IAH_SONIDO.profiles.forEach(p => {
+   const chip = document.createElement("div");
+   chip.className = "core-chip";
+   const title = document.createElement("strong");
+   title.textContent = `${p.index + 1}. ${p.name}`;
+   const info = document.createElement("span");
+   info.textContent = `${p.freq.toFixed(1)} Hz · ${p.type} · vib ${p.vibRate} Hz`;
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.textContent = "🔊 Vibrar";
+   btn.onclick = () => {
+    const v = Number(document.getElementById("synthVol")?.value || 0.35) || 0.35;
+    window.IAH_SONIDO.setVolume(v);
+    window.IAH_SONIDO.playCoreTone(p.index, 1.0, 0.45);
+   };
+   chip.append(title, info, btn);
+   grid.append(chip);
+  });
+ }
+}
+
+instalarNucleosIAH();
+</script>
+
+<script>
+/* =====================================================
+   IAH ∞ EXTENSION HOST — núcleo modular instalable
+   API pública: window.IAH_EXTENSIONS
+===================================================== */
+(function(){
+ "use strict";
+ const STORE="IAH_EXTENSIONS_V1", CODE_STORE="IAH_EXTENSION_CODE_V1";
+ const $id=id=>document.getElementById(id);
+ const installed=new Map(), listeners=new Map(), panels=new Map();
+ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(_){return fallback}};
+ const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}};
+ function notify(message){const el=$id("status");if(el)el.textContent="IAH · "+message;const msg=$id("iahExtensionMessage");if(msg)msg.textContent=message;}
+ function emit(event,data){(listeners.get(event)||[]).forEach(fn=>{try{fn(data)}catch(e){console.error("IAH extension event",e)}})}
+ function on(event,fn){if(!listeners.has(event))listeners.set(event,new Set());listeners.get(event).add(fn);return()=>listeners.get(event)?.delete(fn)}
+ function addPanel(id,title){let host=$id("iahExtensionPanels");if(!host) return null;let old=$id("iah-panel-"+id);if(old)old.remove();let box=document.createElement("div");box.className="panel";box.id="iah-panel-"+id;let h=document.createElement("h2");h.textContent=title;let body=document.createElement("div");body.id="iah-panel-body-"+id;box.append(h,body);host.append(box);panels.set(id,box);return body}
+ function addButton(parent,label,fn){let b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);parent.append(b);return b}
+ const api={
+  version:"1.0.0", $: $id, notify, emit, on,
+  getGoal:()=>($id("goal")?.value||""),
+  setGoal:value=>{if($id("goal"))$id("goal").value=String(value??"");emit("goal:changed",String(value??""));},
+  addPanel, addButton,
+  storage:{get:(k,d=null)=>read("IAH_EXT_DATA_"+k,d),set:(k,v)=>write("IAH_EXT_DATA_"+k,v)},
+  run:fn=>{if(typeof fn==="function")return fn(api);throw new TypeError("La acción debe ser una función")}
+ };
+ const catalog=[
+  {id:"iah-notes",name:"Bloc de notas",version:"1.0.0",description:"Guarda notas rápidas dentro de IAH.",install(a){const body=a.addPanel(this.id,"📝 Bloc de notas");if(!body)return;const area=document.createElement("textarea");area.placeholder="Escribe una nota...";area.value=a.storage.get("notes","");area.addEventListener("input",()=>a.storage.set("notes",area.value));body.append(area);return()=>{};}},
+  {id:"iah-text-tools",name:"Laboratorio de texto",version:"1.0.0",description:"Cuenta palabras y caracteres del objetivo, y permite limpiarlo.",install(a){const body=a.addPanel(this.id,"🔬 Laboratorio de texto");if(!body)return;const out=document.createElement("p");out.className="small";const update=()=>{const t=a.getGoal();out.textContent=`${t.trim()?t.trim().split(/\s+/).length:0} palabras · ${t.length} caracteres`;};const btn=a.addButton(body,"ANALIZAR OBJETIVO",update);a.addButton(body,"LIMPIAR OBJETIVO",()=>{a.setGoal("");update()});body.append(out);update();const off=a.on("goal:changed",update);return off;}},
+  {id:"iah-quick-export",name:"Exportador rápido",version:"1.0.0",description:"Descarga el objetivo actual como archivo de texto.",install(a){const body=a.addPanel(this.id,"📤 Exportador rápido");if(!body)return;a.addButton(body,"DESCARGAR OBJETIVO .TXT",()=>{const blob=new Blob([a.getGoal()],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="IAH_objetivo.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);a.notify("Objetivo exportado.")});return()=>{};}}
+ ];
+ function saveState(){write(STORE,[...installed.keys()]);}
+ function render(){const cat=$id("iahExtensionCatalog"),list=$id("iahInstalledExtensions");if(!cat||!list)return;cat.replaceChildren();catalog.forEach(mod=>{const card=document.createElement("div");card.className="panel";const h=document.createElement("h3");h.textContent=mod.name;const p=document.createElement("p");p.className="small";p.textContent=mod.description;const state=installed.has(mod.id);const b=document.createElement("button");b.className=state?"danger":"primary";b.textContent=state?"DESINSTALAR":"INSTALAR MÓDULO";b.onclick=()=>state?uninstall(mod.id):install(mod);card.append(h,p,b);cat.append(card)});
+  const count=$id("iahExtCount"),available=$id("iahExtAvailable");if(count)count.textContent=installed.size;if(available)available.textContent=catalog.length;
+  list.replaceChildren();if(!installed.size){list.textContent="No hay extensiones instaladas.";return;}installed.forEach((entry,id)=>{const row=document.createElement("p");row.textContent=`${entry.name} · v${entry.version} · ACTIVA `;const b=document.createElement("button");b.className="danger";b.textContent="Quitar";b.onclick=()=>uninstall(id);row.append(b);list.append(row)});
+ }
+ function install(mod){try{if(!mod||!/^[-a-z0-9_.]{2,64}$/i.test(mod.id)||typeof mod.install!=="function")throw Error("Formato de extensión no válido.");if(installed.has(mod.id))throw Error("La extensión ya está instalada.");const dispose=mod.install(api);installed.set(mod.id,{name:mod.name||mod.id,version:mod.version||"1.0",dispose:typeof dispose==="function"?dispose:null});saveState();render();notify("Módulo instalado: "+(mod.name||mod.id));emit("extension:installed",{id:mod.id});return true}catch(e){notify("No se pudo instalar: "+e.message);return false}}
+ function uninstall(id){const entry=installed.get(id);if(!entry)return;try{entry.dispose?.()}catch(e){console.warn(e)}$id("iah-panel-"+id)?.remove();panels.delete(id);installed.delete(id);saveState();render();notify("Módulo desinstalado: "+id);emit("extension:removed",{id});}
+ async function installFile(){const file=$id("iahExtensionFile")?.files?.[0];if(!file){notify("Selecciona primero un archivo .js");return;}if(!file.name.toLowerCase().endsWith(".js")){notify("Solo se admiten archivos .js");return;}try{const source=await file.text();if(source.length>200000)throw Error("El archivo supera 200 KB.");const blob=new Blob([source],{type:"text/javascript"});const url=URL.createObjectURL(blob);try{const mod=await import(url);const extension=mod.default||mod.extension;if(!extension)throw Error("El archivo debe exportar un objeto por defecto: export default { id, name, version, install(api) {...} }");if(install(extension)){const saved=read(CODE_STORE,{});saved[extension.id]=source;write(CODE_STORE,saved)}}finally{URL.revokeObjectURL(url)}}catch(e){notify("Error de extensión: "+e.message)}}
+ function exportManifest(){const data={iahExtensionFormat:1,installed:[...installed].map(([id,v])=>({id,name:v.name,version:v.version}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="IAH_extensiones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ async function restore(){const ids=read(STORE,[]),codes=read(CODE_STORE,{});for(const id of ids){const builtin=catalog.find(x=>x.id===id);if(builtin){install(builtin);continue;}if(codes[id]){try{const url=URL.createObjectURL(new Blob([codes[id]],{type:"text/javascript"}));try{const mod=await import(url);install(mod.default||mod.extension)}finally{URL.revokeObjectURL(url)}}catch(e){console.warn("No se pudo restaurar la extensión",id,e)}}}render();}
+ $id("iahInstallFileBtn")?.addEventListener("click",installFile);
+ document.querySelectorAll('nav.tabs button[data-view="extensions"]').forEach(b=>b.addEventListener("click",render));
+ window.IAH_EXTENSIONS={version:"1.0.0",api,install,uninstall,render,emit,on,exportManifest,catalog};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restore,{once:true});else restore();
+})();
 </script>
 </body>
 </html>

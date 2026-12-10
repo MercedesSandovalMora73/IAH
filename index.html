@@ -1277,8 +1277,53 @@ if(document.readyState !== "loading"){
 </script>
 
 <script>
+/* IAH ∞ — TRADUCTOR ENERGÍA A MATERIA-DATO */
+const IAH_TRADUCTOR = {
+  constantes: {
+    h: 6.62607015e-34,
+    c: 299792458,
+    kB: 1.380649e-23
+  },
+
+  energiaFotón(frecuenciaHz) {
+    if (!Number.isFinite(frecuenciaHz) || frecuenciaHz <= 0) {
+      throw new Error("Frecuencia inválida");
+    }
+
+    const E = this.constantes.h * frecuenciaHz;
+
+    return {
+      energia_J: E,
+      frecuencia_Hz: frecuenciaHz,
+      longitud_onda_m: this.constantes.c / frecuenciaHz,
+      masa_equivalente_kg:
+        E / (this.constantes.c ** 2)
+    };
+  },
+
+  traducirDato(magnitudes) {
+    return {
+      tipo: "MATERIA_DATO",
+      origen: "MODELO_FISICO",
+      fecha: new Date().toISOString(),
+      magnitudes,
+      estado: "CALCULADO",
+      materializacion_fisica: false
+    };
+  },
+
+  procesar(frecuenciaHz) {
+    const energia = this.energiaFotón(frecuenciaHz);
+    return this.traducirDato(energia);
+  }
+};
+
+window.IAH_TRADUCTOR = IAH_TRADUCTOR;
+</script>
+
+<script>
 /* =========================================================
-   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + SECUENCIA SONORA
+   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + SECUENCIA + TRADUCTOR
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1332,6 +1377,11 @@ function instalarNucleosIAH() {
   #IAH_MATERIA_ENGINE .metric { background:#14253b; padding:11px; border-radius:9px; font-size:12px; }
   #IAH_MATERIA_ENGINE .metric strong { display:block; color:#54f1e2; font-size:17px; margin-top:5px; }
   #IAH_MATERIA_ENGINE .status { color:#54f1e2; text-align:center; padding:10px; font-size:13px; }
+  #IAH_MATERIA_ENGINE .translator-box {
+    background:#07101f; border:1px solid #274a66; border-left:3px solid #ffd36a;
+    border-radius:10px; padding:11px 12px; margin-top:10px; font-size:12px;
+    color:#dce9ff; white-space:pre-wrap; overflow-wrap:anywhere;
+  }
   #IAH_MATERIA_ENGINE input { width:100%; accent-color:#54f1e2; }
   `;
   document.head.appendChild(style);
@@ -1340,7 +1390,7 @@ function instalarNucleosIAH() {
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
     <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM con timbre propio y secuencia sonora</p>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Secuencia sonora · Traductor Energía → Materia-Dato</p>
     <canvas id="iahMatterCanvas"></canvas>
     <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
     <div class="controls">
@@ -1351,6 +1401,7 @@ function instalarNucleosIAH() {
       <button id="iahInjectWave" type="button">🌊 PULSO ELECTROMAGNÉTICO</button>
       <button id="iahPlaySeq" type="button">🎼 SECUENCIA</button>
       <button id="iahClearSeq" type="button">🧹 LIMPIAR SEC.</button>
+      <button id="iahTranslateBtn" type="button">🔬 TRADUCIR ENERGÍA</button>
     </div>
     <div class="music-toolbar">
       <label class="check" style="margin:0">
@@ -1380,6 +1431,7 @@ function instalarNucleosIAH() {
       <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
       <div class="metric">CAMPO EM / ION / NOTA<strong id="iahActive">0</strong></div>
     </div>
+    <div class="translator-box" id="iahTranslatorBox">MATERIA_DATO listo · Pulsa "TRADUCIR ENERGÍA" para calcular E, λ y masa equivalente desde la frecuencia activa.</div>
     <div class="status" id="iahHypothesis">Sin hipótesis exploradas</div>
   `;
 
@@ -1553,8 +1605,26 @@ function instalarNucleosIAH() {
     soloWaveId: null,
     frequency: 2, interaction: 1, amplitude: 0.85, coupling: 0.8,
     hypothesis: 0, activeCores: 0, notesPlayed: 0, lastSummary: "—",
+    lastDato: null,
     lastTime: 0, width: 0, height: 0
   };
+
+  function translateEnergyFromWave(customHz){
+    const hz = Number.isFinite(customHz) && customHz > 0
+      ? customHz
+      : mState.frequency * 1e14;
+    const dato = window.IAH_TRADUCTOR.procesar(hz);
+    mState.lastDato = dato;
+    const mag = dato.magnitudes;
+    q("iahTranslatorBox").textContent =
+      `TIPO: ${dato.tipo} · ORIGEN: ${dato.origen} · ESTADO: ${dato.estado} · MATERIALIZACIÓN FÍSICA: ${dato.materializacion_fisica}\n` +
+      `• Frecuencia (f): ${mag.frecuencia_Hz.toExponential(4)} Hz\n` +
+      `• Energía fotón (E = h·f): ${mag.energia_J.toExponential(6)} J\n` +
+      `• Longitud onda (λ = c/f): ${mag.longitud_onda_m.toExponential(6)} m\n` +
+      `• Masa equiv. (m = E/c²): ${mag.masa_equivalente_kg.toExponential(6)} kg`;
+    q("iahMatterStatus").textContent = `MATERIA_DATO calculado (${mag.energia_J.toExponential(3)} J)`;
+    return dato;
+  }
 
   function updateNotesCounter(){
     const seqLen = window.IAH_SONIDO?.getSequenceLength?.() || 0;
@@ -2156,13 +2226,14 @@ function instalarNucleosIAH() {
   q("iahInjectWave").onclick = triggerWavePulse;
   q("iahPlaySeq").onclick = playRecordedSequence;
   q("iahClearSeq").onclick = clearRecordedSequence;
+  q("iahTranslateBtn").onclick = () => translateEnergyFromWave();
   q("iahFreq").oninput = updateLabels;
   q("iahForce").oninput = updateLabels;
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
 
   window.IAH_MATERIA = {
-    start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence,
+    start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave,
     calculateForces, integrate, analyzeMatter, activateCore,
     elements118: ELEMENTS_118,
     getState: () => ({
@@ -2172,6 +2243,7 @@ function instalarNucleosIAH() {
       waves: WAVE_LAYERS.length,
       soloWaveId: mState.soloWaveId,
       sequenceLength: window.IAH_SONIDO?.getSequenceLength?.() || 0,
+      lastDato: mState.lastDato,
       frequency: mState.frequency,
       interaction: mState.interaction,
       hypothesis: mState.hypothesis,

@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -583,8 +583,8 @@ function activateNewThought(){
  }
 
  if($("syncMatterOnThought").checked && window.IAH_MATERIA){
-  window.IAH_MATERIA.openIllogicalCore();
-  window.IAH_MATERIA.start();
+  window.IAH_MATERIA.openIllogicalCore({ silentThought: true });
+  window.IAH_MATERIA.start({ silentThought: true });
  }
 
  runProductiveCycle(false, chosenAngle);
@@ -867,13 +867,15 @@ function listen(){
 }
 
 window.IAH_THOUGHT = {
- activate(index){
-  state.activeThoughts++;
-  updateCounters();
+ activate(index, { countThought = true } = {}){
+  if(countThought){
+   state.activeThoughts++;
+   updateCounters();
+  }
   if(window.IAH_SONIDO){
    window.IAH_SONIDO.playCoreTone(index, 1.0, 0.36);
   }
-  setStatus(`Núcleo sincronizado (#${index + 1}) · Pensamiento activo #${state.activeThoughts}`);
+  setStatus(`Núcleo sincronizado (#${index + 1}) · Pensamientos activos: ${state.activeThoughts}`);
  }
 };
 
@@ -897,7 +899,7 @@ catch { setStatus("Almacenamiento local restringido: las funciones siguen activa
 
 <script>
 /* =========================================================
-   IAH ∞ — SINTETIZADOR CON TIMBRES EM Y SECUENCIA MUSICAL
+   IAH ∞ — SINTETIZADOR CON TIMBRES EM, FORMA Y SECUENCIA
 ========================================================= */
 window.IAH_SONIDO = (() => {
  const CORE_PROFILES = [
@@ -927,6 +929,15 @@ window.IAH_SONIDO = (() => {
   espiral:      { waveType: "triangle", harmType: "sawtooth", harmRatio: 1.5,  glideEnd: 1.12, lfoRate: 7.5,  lfoDepth: 6.5,  filterMult: 4.0,  durBoost: 0.06 },
   cuadrupolar:  { waveType: "square",   harmType: "sine",     harmRatio: 2.0,  glideEnd: 0.95, lfoRate: 6.0,  lfoDepth: 3.5,  filterMult: 5.2,  durBoost: 0.01 },
   solenoidal:   { waveType: "sawtooth", harmType: "sine",     harmRatio: 2.5,  glideEnd: 1.02, lfoRate: 14.0, lfoDepth: 7.0,  filterMult: 4.6,  durBoost: 0.05 }
+ };
+
+ const SHAPE_AUDIO_MODS = {
+  circle:   { lfoMult: 0.85, depthMult: 0.75, harmBoost: 0.0,   durMult: 1.08 },
+  triangle: { lfoMult: 1.15, depthMult: 1.10, harmBoost: 0.015, durMult: 0.95 },
+  square:   { lfoMult: 1.35, depthMult: 1.20, harmBoost: 0.025, durMult: 0.90 },
+  pentagon: { lfoMult: 1.25, depthMult: 1.15, harmBoost: 0.02,  durMult: 1.00 },
+  hexagon:  { lfoMult: 1.05, depthMult: 0.95, harmBoost: 0.015, durMult: 1.05 },
+  star4:    { lfoMult: 1.55, depthMult: 1.45, harmBoost: 0.035, durMult: 0.92 }
  };
 
  const NOTE_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
@@ -1032,16 +1043,18 @@ window.IAH_SONIDO = (() => {
   return `${NOTE_NAMES[normalized]}${octave}`;
  }
 
- function triggerSynthesizedNote({ freq, noteName, emType = "polar", charge = 0, lengthRatio = 0.35, resonant = false, velocity = 1 }){
+ function triggerSynthesizedNote({ freq, noteName, emType = "polar", shapeKey = "circle", charge = 0, lengthRatio = 0.35, resonant = false, velocity = 1 }){
   if(!isEnabled()) return null;
   if(activeVoices >= MAX_VOICES) return null;
   const audioCtx = ensureAudio();
   if(!audioCtx || !masterGain) return null;
 
   const timbre = EM_TIMBRES[emType] || EM_TIMBRES.polar;
+  const shapeMod = SHAPE_AUDIO_MODS[shapeKey] || SHAPE_AUDIO_MODS.circle;
   const absQ = Math.abs(Math.max(-3, Math.min(3, Math.round(Number(charge) || 0))));
   const now = audioCtx.currentTime;
-  const duration = Math.min(0.72, Math.max(0.14, 0.14 + lengthRatio * 0.30 + absQ * 0.025 + timbre.durBoost + (resonant ? 0.07 : 0)));
+  const baseDur = 0.14 + lengthRatio * 0.30 + absQ * 0.025 + timbre.durBoost + (resonant ? 0.07 : 0);
+  const duration = Math.min(0.72, Math.max(0.14, baseDur * shapeMod.durMult));
   const peakGain = Math.min(0.22, Math.max(0.055, 0.075 + absQ * 0.018 + (resonant ? 0.035 : 0) + Math.min(0.055, velocity * 0.018)));
 
   const osc = audioCtx.createOscillator();
@@ -1058,14 +1071,14 @@ window.IAH_SONIDO = (() => {
   osc.frequency.exponentialRampToValueAtTime(Math.max(85, freq * endFactor), now + duration);
 
   lfo.type = "sine";
-  lfo.frequency.setValueAtTime(timbre.lfoRate + Math.min(6, velocity * 0.8), now);
-  lfoGain.gain.setValueAtTime(timbre.lfoDepth * (0.6 + absQ * 0.25), now);
+  lfo.frequency.setValueAtTime((timbre.lfoRate + Math.min(6, velocity * 0.8)) * shapeMod.lfoMult, now);
+  lfoGain.gain.setValueAtTime(timbre.lfoDepth * (0.6 + absQ * 0.25) * shapeMod.depthMult, now);
   lfo.connect(lfoGain);
   lfoGain.connect(osc.frequency);
 
   harmonic.type = timbre.harmType;
   harmonic.frequency.setValueAtTime(freq * timbre.harmRatio, now);
-  harmonicGain.gain.setValueAtTime((timbre.waveType === "square" ? 0.03 : 0.055) + absQ * 0.025 + (resonant ? 0.025 : 0), now);
+  harmonicGain.gain.setValueAtTime((timbre.waveType === "square" ? 0.03 : 0.055) + absQ * 0.025 + shapeMod.harmBoost + (resonant ? 0.025 : 0), now);
 
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(Math.min(5000, freq * (timbre.filterMult + absQ * 0.45 - lengthRatio * 0.9)), now);
@@ -1094,7 +1107,7 @@ window.IAH_SONIDO = (() => {
   return { noteName, freq: Math.round(freq) };
  }
 
- function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, emType = "polar", waveLabel = "", ionLabel = "", charge = 0, atomicNumber = 1, resonant = false, velocity = 1, recordSequence = true }){
+ function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, emType = "polar", shapeKey = "circle", waveLabel = "", ionLabel = "", charge = 0, atomicNumber = 1, resonant = false, velocity = 1, recordSequence = true }){
   if(!isEnabled()) return null;
   const musicEl = document.getElementById("iahWaveMusicToggle");
   if(musicEl && !musicEl.checked) return null;
@@ -1114,7 +1127,7 @@ window.IAH_SONIDO = (() => {
   const freq = semitoneToFreq(semitone, 261.63);
   const noteName = semitoneToNoteName(semitone);
 
-  const played = triggerSynthesizedNote({ freq, noteName, emType, charge: q, lengthRatio, resonant, velocity });
+  const played = triggerSynthesizedNote({ freq, noteName, emType, shapeKey, charge: q, lengthRatio, resonant, velocity });
   if(!played) return null;
 
   if(recordSequence){
@@ -1122,6 +1135,7 @@ window.IAH_SONIDO = (() => {
     noteName,
     freq: Math.round(freq),
     emType,
+    shapeKey,
     waveLabel,
     ionLabel,
     charge: q,
@@ -1151,6 +1165,7 @@ window.IAH_SONIDO = (() => {
      freq: item.freq,
      noteName: item.noteName,
      emType: item.emType,
+     shapeKey: item.shapeKey || "circle",
      charge: item.charge,
      lengthRatio: item.lengthRatio,
      resonant: item.resonant,
@@ -1227,13 +1242,19 @@ window.IAH_SONIDO = (() => {
   });
  }
 
- document.addEventListener("DOMContentLoaded", () => {
+ function initSoundControls(){
   renderCoreChips();
   const volEl = document.getElementById("synthVol");
   if(volEl){
    volEl.oninput = () => setVolume(volEl.value);
   }
- });
+ }
+
+ if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", initSoundControls, { once: true });
+ } else {
+  initSoundControls();
+ }
 
  return {
   profiles: CORE_PROFILES,
@@ -1249,31 +1270,6 @@ window.IAH_SONIDO = (() => {
   muteAll
  };
 })();
-if(document.readyState !== "loading"){
- const grid = document.getElementById("coreFreqGrid");
- if(grid && !grid.children.length){
-  const volEl = document.getElementById("synthVol");
-  if(volEl) volEl.oninput = () => window.IAH_SONIDO.setVolume(volEl.value);
-  window.IAH_SONIDO.profiles.forEach(p => {
-   const chip = document.createElement("div");
-   chip.className = "core-chip";
-   const title = document.createElement("strong");
-   title.textContent = `${p.index + 1}. ${p.name}`;
-   const info = document.createElement("span");
-   info.textContent = `${p.freq.toFixed(1)} Hz · ${p.type} · vib ${p.vibRate} Hz`;
-   const btn = document.createElement("button");
-   btn.type = "button";
-   btn.textContent = "🔊 Vibrar";
-   btn.onclick = () => {
-    const v = Number(document.getElementById("synthVol")?.value || 0.35) || 0.35;
-    window.IAH_SONIDO.setVolume(v);
-    window.IAH_SONIDO.playCoreTone(p.index, 1.0, 0.45);
-   };
-   chip.append(title, info, btn);
-   grid.append(chip);
-  });
- }
-}
 </script>
 
 <script>
@@ -1323,7 +1319,7 @@ window.IAH_TRADUCTOR = IAH_TRADUCTOR;
 
 <script>
 /* =========================================================
-   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + FÓRMULAS + GUÍA
+   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + VIBRACIÓN POR FORMA
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1411,7 +1407,7 @@ function instalarNucleosIAH() {
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
     <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Fórmulas químicas por armonía en ondas</p>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Vibración por forma geométrica y armonía</p>
     <canvas id="iahMatterCanvas"></canvas>
     <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
     <div class="controls">
@@ -1487,12 +1483,12 @@ function instalarNucleosIAH() {
   ];
 
   const SHAPES = [
-    { key: "circle",   label: "Círculo" },
-    { key: "triangle", label: "Triángulo" },
-    { key: "square",   label: "Cuadrado" },
-    { key: "pentagon", label: "Pentágono" },
-    { key: "hexagon",  label: "Hexágono" },
-    { key: "star4",    label: "Estrella-4" }
+    { key: "circle",   label: "Círculo",   vibFreq: 1.0,  vibAmp: 0.10, lobes: 1, mode: "sine" },
+    { key: "triangle", label: "Triángulo", vibFreq: 1.5,  vibAmp: 0.16, lobes: 3, mode: "tri" },
+    { key: "square",   label: "Cuadrado",  vibFreq: 2.0,  vibAmp: 0.18, lobes: 4, mode: "sq" },
+    { key: "pentagon", label: "Pentágono", vibFreq: 2.5,  vibAmp: 0.17, lobes: 5, mode: "lobe" },
+    { key: "hexagon",  label: "Hexágono",  vibFreq: 3.0,  vibAmp: 0.15, lobes: 6, mode: "lobe" },
+    { key: "star4",    label: "Estrella-4",vibFreq: 4.0,  vibAmp: 0.24, lobes: 4, mode: "star" }
   ];
 
   const ELEMENTS_118 = [
@@ -1633,6 +1629,36 @@ function instalarNucleosIAH() {
   function formatIonFormula(el, charge){
     if (!charge) return el.symbol;
     return `${el.symbol}${SUPERSCRIPTS[String(charge)] || ""}`;
+  }
+
+  function getShapeSpec(shapeKey){
+    return SHAPES.find(s => s.key === shapeKey) || SHAPES[0];
+  }
+
+  function computeShapeVibrationWave(ion, time){
+    const spec = getShapeSpec(ion.shape);
+    const t = time * 0.0065 * spec.vibFreq * (0.7 + mState.frequency * 0.22) + ion.phase;
+    const mod = 1 + ion.edgeGlow * 0.65;
+
+    if (spec.mode === "sine"){
+      return Math.sin(t) * spec.vibAmp * mod;
+    }
+    if (spec.mode === "tri"){
+      const p = ((t / (Math.PI * 2)) % 1 + 1) % 1;
+      const tri = p < 0.5 ? (p * 4 - 1) : (3 - p * 4);
+      return tri * spec.vibAmp * mod;
+    }
+    if (spec.mode === "sq"){
+      const sq = Math.sin(t) >= 0 ? 1 : -1;
+      return (sq * 0.72 + Math.sin(t * 2) * 0.28) * spec.vibAmp * mod;
+    }
+    if (spec.mode === "star"){
+      const pulse = Math.pow(Math.abs(Math.sin(t * 0.5)), 0.55) * (Math.sin(t) >= 0 ? 1 : -1);
+      return pulse * spec.vibAmp * mod;
+    }
+    // Polígonos (pentágono / hexágono): vibración con armónicos de lóbulos
+    const lobeWave = Math.sin(t) * 0.7 + Math.sin(t * spec.lobes * 0.5) * 0.3;
+    return lobeWave * spec.vibAmp * mod;
   }
 
   const WAVE_LAYERS = [
@@ -1910,18 +1936,30 @@ function instalarNucleosIAH() {
     }
   }
 
-  function traceIonShape(c, ion){
-    const r = ion.size;
-    const rot = ion.rotation;
+  function traceIonShape(c, ion, vibWave = 0){
+    const spec = getShapeSpec(ion.shape);
+    const r = ion.size * (1 + vibWave * 0.65);
+    const rot = ion.rotation + vibWave * 0.45;
     c.beginPath();
+
     if (ion.shape === "circle"){
-      c.arc(0, 0, r, 0, Math.PI * 2);
+      const steps = 28;
+      for (let i = 0; i <= steps; i++){
+        const ang = (i / steps) * Math.PI * 2;
+        const ripple = 1 + vibWave * 0.35 * Math.sin(ang * 2 + ion.phase);
+        const px = Math.cos(ang) * r * ripple;
+        const py = Math.sin(ang) * r * ripple;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
       return;
     }
+
     if (ion.shape === "star4"){
-      const inner = r * 0.45;
+      const inner = r * (0.45 - vibWave * 0.12);
       for (let i = 0; i < 8; i++){
-        const rad = i % 2 === 0 ? r : inner;
+        const spikeBoost = (i % 2 === 0) ? (1 + vibWave * 0.25) : 1;
+        const rad = (i % 2 === 0 ? r : inner) * spikeBoost;
         const ang = rot + (i * Math.PI) / 4;
         const px = Math.cos(ang) * rad;
         const py = Math.sin(ang) * rad;
@@ -1930,12 +1968,13 @@ function instalarNucleosIAH() {
       c.closePath();
       return;
     }
-    const sidesMap = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
-    const sides = sidesMap[ion.shape] || 4;
+
+    const sides = spec.lobes || 4;
     for (let i = 0; i < sides; i++){
       const ang = rot + (i * Math.PI * 2) / sides;
-      const px = Math.cos(ang) * r;
-      const py = Math.sin(ang) * r;
+      const vertexPulse = 1 + vibWave * 0.22 * Math.cos(i * Math.PI * 0.5 + ion.phase);
+      const px = Math.cos(ang) * r * vertexPulse;
+      const py = Math.sin(ang) * r * vertexPulse;
       if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
     }
     c.closePath();
@@ -2078,14 +2117,14 @@ function instalarNucleosIAH() {
     q("iahForceValue").textContent = mState.interaction.toFixed(1);
   }
 
-  function activateCore(index) {
+  function activateCore(index, { countThought = true } = {}) {
     mState.activeCores = index + 1;
     const coreLabel = CORE_NAMES[index] || "NÚCLEO";
     q("iahActive").textContent = `${mState.lastSummary} · ${coreLabel}`;
-    if (window.IAH_THOUGHT) window.IAH_THOUGHT.activate(index);
+    if (window.IAH_THOUGHT) window.IAH_THOUGHT.activate(index, { countThought });
   }
 
-  function openIllogicalCore() {
+  function openIllogicalCore({ silentThought = false } = {}) {
     mState.hypothesis++;
     const hypotheses = [
       { name: "Acoplamiento Lorentz + Polar", frequency: 1.7, coupling: 1.4, amplitude: 0.95 },
@@ -2105,7 +2144,7 @@ function instalarNucleosIAH() {
     q("iahForceValue").textContent = mState.interaction.toFixed(1);
     q("iahHypothesis").textContent = "HIPÓTESIS " + mState.hypothesis + " · " + selected.name;
     q("iahMatterStatus").textContent = "Núcleo ilógico modulando 118 elementos y 7 campos EM";
-    activateCore(2);
+    activateCore(2, { countThought: !silentThought });
     return selected;
   }
 
@@ -2142,7 +2181,10 @@ function instalarNucleosIAH() {
     for (const a of p) {
       a.fx = 0;
       a.fy = 0;
-      a.rotation += a.rotSpeed * (1 + Math.abs(a.charge) * 0.12);
+      const vibWave = computeShapeVibrationWave(a, time);
+      a.rotation += a.rotSpeed * (1 + Math.abs(a.charge) * 0.12) + vibWave * 0.08;
+      a.fx += vibWave * 0.014;
+      a.fy += -vibWave * 0.014;
       if (a.hitCooldown > 0) a.hitCooldown--;
       if (a.edgeGlow > 0) a.edgeGlow = Math.max(0, a.edgeGlow - 0.045);
 
@@ -2191,6 +2233,7 @@ function instalarNucleosIAH() {
             perimeterPx: ion.edgeLength,
             waveIndex: layer.id,
             emType: layer.emType,
+            shapeKey: ion.shape,
             waveLabel: layer.name,
             ionLabel: `Z${ion.atomicNumber}:${ion.formula}`,
             charge: ion.charge,
@@ -2209,7 +2252,7 @@ function instalarNucleosIAH() {
             updateNotesCounter();
             q("iahActive").textContent = mState.lastSummary;
             q("iahMatterStatus").textContent =
-              `Armonía ${res.noteName} (${res.freq}Hz) en ${layer.name} → Fórmula ${formed.formula} (${formed.pairLabel})`;
+              `Armonía ${res.noteName} (${res.freq}Hz) · ${ion.shapeLabel} en ${layer.name} → ${formed.formula}`;
             mState.ripples.push({
               x: ion.x,
               y: ion.y,
@@ -2352,10 +2395,13 @@ function instalarNucleosIAH() {
 
     for (const a of p) {
       const palette = getChargePalette(a.charge);
+      const vibWave = computeShapeVibrationWave(a, time);
+      const jx = vibWave * a.size * 0.45;
+      const jy = -vibWave * a.size * 0.45;
       const borderColor = a.edgeGlow > 0 ? "#ffd36a" : palette.stroke;
       ctx.save();
-      ctx.translate(a.x, a.y);
-      traceIonShape(ctx, a);
+      ctx.translate(a.x + jx, a.y + jy);
+      traceIonShape(ctx, a, vibWave);
       ctx.fillStyle = a.edgeGlow > 0 ? "rgba(255,211,106,0.28)" : palette.fill;
       ctx.fill();
       ctx.lineWidth = 1.5 + Math.abs(a.charge) * 0.25 + a.edgeGlow * 2.0;
@@ -2406,13 +2452,13 @@ function instalarNucleosIAH() {
     requestAnimationFrame(loop);
   }
 
-  function start() {
+  function start({ silentThought = false } = {}) {
     if (mState.running) return;
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM formando fórmulas por armonía";
-    activateCore(4);
+    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM vibrando por forma";
+    activateCore(4, { countThought: !silentThought });
     requestAnimationFrame(loop);
   }
 
@@ -2427,7 +2473,9 @@ function instalarNucleosIAH() {
     mState.frame = 0;
     mState.hypothesis = 0;
     mState.notesPlayed = 0;
+    mState.amplitude = 0.85;
     mState.formulasHistory = [];
+    mState.floatingFormulas = [];
     mState.lastSummary = "—";
     updateNotesCounter();
     renderFormulasPanel();
@@ -2451,7 +2499,7 @@ function instalarNucleosIAH() {
     drawMatter(mState.frame);
   }
 
-  q("iahMatterStart").onclick = start;
+  q("iahMatterStart").onclick = () => start();
   q("iahMatterPause").onclick = pause;
   q("iahMatterReset").onclick = reset;
   q("iahMatterExplore").onclick = () => { openIllogicalCore(); start(); };
@@ -2470,6 +2518,7 @@ function instalarNucleosIAH() {
     start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave, clearFormulas, sendNomenclatureGuideToStudio,
     calculateForces, integrate, analyzeMatter, activateCore,
     elements118: ELEMENTS_118,
+    shapes: SHAPES,
     getState: () => ({
       running: mState.running,
       particles: mState.particles.length,
@@ -2537,9 +2586,27 @@ instalarNucleosIAH();
  }
  function install(mod){try{if(!mod||!/^[-a-z0-9_.]{2,64}$/i.test(mod.id)||typeof mod.install!=="function")throw Error("Formato de extensión no válido.");if(installed.has(mod.id))throw Error("La extensión ya está instalada.");const dispose=mod.install(api);installed.set(mod.id,{name:mod.name||mod.id,version:mod.version||"1.0",dispose:typeof dispose==="function"?dispose:null});saveState();render();notify("Módulo instalado: "+(mod.name||mod.id));emit("extension:installed",{id:mod.id});return true}catch(e){notify("No se pudo instalar: "+e.message);return false}}
  function uninstall(id){const entry=installed.get(id);if(!entry)return;try{entry.dispose?.()}catch(e){console.warn(e)}$id("iah-panel-"+id)?.remove();panels.delete(id);installed.delete(id);saveState();render();notify("Módulo desinstalado: "+id);emit("extension:removed",{id});}
- async function installFile(){const file=$id("iahExtensionFile")?.files?.[0];if(!file){notify("Selecciona primero un archivo .js");return;}if(!file.name.toLowerCase().endsWith(".js")){notify("Solo se admiten archivos .js");return;}try{const source=await file.text();if(source.length>200000)throw Error("El archivo supera 200 KB.");const blob=new Blob([source],{type:"text/javascript"});const url=URL.createObjectURL(blob);try{const mod=await import(url);const extension=mod.default||mod.extension;if(!extension)throw Error("El archivo debe exportar un objeto por defecto: export default { id, name, version, install(api) {...} }");if(install(extension)){const saved=read(CODE_STORE,{});saved[extension.id]=source;write(CODE_STORE,saved)}}finally{URL.revokeObjectURL(url)}}catch(e){notify("Error de extensión: "+e.message)}}
+ async function evaluateExtensionSource(source){
+  const blob=new Blob([source],{type:"text/javascript"});
+  const url=URL.createObjectURL(blob);
+  try{
+   const mod=await import(url);
+   const found=mod.default||mod.extension;
+   if(found)return found;
+  }catch(_){
+  }finally{
+   URL.revokeObjectURL(url);
+  }
+  const transformed=source
+   .replace(/export\s+default\s+/g,"return ")
+   .replace(/export\s+(?:const|let|var)\s+extension\s*=\s*/g,"const extension = ")
+   + "\nif (typeof extension !== 'undefined') return extension;\nif (typeof module !== 'undefined' && module.exports) return module.exports;\nif (typeof window !== 'undefined' && window.IAH_EXTENSION) return window.IAH_EXTENSION;\nreturn null;";
+  const fn=new Function("api","window","document",transformed);
+  return fn(api,window,document);
+ }
+ async function installFile(){const file=$id("iahExtensionFile")?.files?.[0];if(!file){notify("Selecciona primero un archivo .js");return;}if(!file.name.toLowerCase().endsWith(".js")){notify("Solo se admiten archivos .js");return;}try{const source=await file.text();if(source.length>200000)throw Error("El archivo supera 200 KB.");const extension=await evaluateExtensionSource(source);if(!extension)throw Error("El archivo debe exportar o retornar un objeto { id, name, version, install(api) {...} }");if(install(extension)){const saved=read(CODE_STORE,{});saved[extension.id]=source;write(CODE_STORE,saved)}}catch(e){notify("Error de extensión: "+e.message)}}
  function exportManifest(){const data={iahExtensionFormat:1,installed:[...installed].map(([id,v])=>({id,name:v.name,version:v.version}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="IAH_extensiones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
- async function restore(){const ids=read(STORE,[]),codes=read(CODE_STORE,{});for(const id of ids){const builtin=catalog.find(x=>x.id===id);if(builtin){install(builtin);continue;}if(codes[id]){try{const url=URL.createObjectURL(new Blob([codes[id]],{type:"text/javascript"}));try{const mod=await import(url);install(mod.default||mod.extension)}finally{URL.revokeObjectURL(url)}}catch(e){console.warn("No se pudo restaurar la extensión",id,e)}}}render();}
+ async function restore(){const ids=read(STORE,[]),codes=read(CODE_STORE,{});for(const id of ids){const builtin=catalog.find(x=>x.id===id);if(builtin){install(builtin);continue;}if(codes[id]){try{const extension=await evaluateExtensionSource(codes[id]);if(extension)install(extension)}catch(e){console.warn("No se pudo restaurar la extensión",id,e)}}}render();}
  $id("iahInstallFileBtn")?.addEventListener("click",installFile);
  document.querySelectorAll('nav.tabs button[data-view="extensions"]').forEach(b=>b.addEventListener("click",render));
  window.IAH_EXTENSIONS={version:"1.0.0",api,install,uninstall,render,emit,on,exportManifest,catalog};
@@ -2548,4 +2615,3 @@ instalarNucleosIAH();
 </script>
 </body>
 </html>
-  

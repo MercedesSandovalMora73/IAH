@@ -1,238 +1,2550 @@
- <script>
-/* =========================================================
-   IAH ∞ — MINI-IA POR ION + NÚCLEOS COMPLEJOS + MINIUNIVERSO
-========================================================= */
-(() => {
-  const SUBS = ["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"];
-  const sub = n => n <= 1 ? "" : String(n).split("").map(d => SUBS[+d] || d).join("");
-  const sigmoid = x => 1 / (1 + Math.exp(-Math.max(-12, Math.min(12, x))));
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080c1a">
+<title>IAH ∞ | Núcleo Unificado + Pensamiento Activo</title>
+<style>
+:root{
+ --bg:#080c1a;
+ --panel:#121a2d;
+ --panel2:#19253e;
+ --line:#2d3f63;
+ --cyan:#54f1e2;
+ --gold:#ffd36a;
+ --purple:#b99aff;
+ --text:#eef5ff;
+ --muted:#9bacc7;
+ --green:#77e6a5;
+ --red:#ff8585;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(circle at 18% 8%, rgba(185,154,255,.14), transparent 42%),
+            radial-gradient(ellipse at top, #182a46, var(--bg) 72%);
+ color:var(--text);
+ font-family:system-ui,-apple-system,Arial,sans-serif;
+ padding:14px;
+ min-height:100vh;
+ line-height:1.45;
+}
+main{max-width:1040px;margin:auto}
+header{text-align:center;padding:18px 8px 12px}
+h1{
+ font-size:clamp(30px,7vw,52px);
+ letter-spacing:6px;
+ color:var(--cyan);
+ margin:0;
+ text-shadow:0 0 22px rgba(84,241,226,.32);
+}
+header p{color:var(--muted);margin:6px 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pill{
+ background:#0f1729;
+ border:1px solid var(--line);
+ border-radius:99px;
+ padding:4px 11px;
+ font-size:12px;
+ color:var(--muted);
+}
+.pill b{color:var(--gold)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0;margin-bottom:6px}
+.tabs button{white-space:nowrap;flex:none;border-radius:99px;padding:9px 15px}
+.view{display:none}
+.view.active{display:block}
+.panel{
+ background:linear-gradient(155deg,var(--panel),#0d1424);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:16px;
+ margin:12px 0;
+ box-shadow:0 8px 26px rgba(0,0,0,.28);
+}
+h2{font-size:17px;color:var(--cyan);margin:0 0 10px}
+h3{font-size:14px;color:var(--gold);margin:10px 0 6px}
+textarea,input,select{
+ width:100%;
+ background:#091120;
+ color:var(--text);
+ border:1px solid #3c5072;
+ border-radius:10px;
+ padding:11px 12px;
+ font:inherit;
+ outline:none;
+}
+textarea{min-height:84px;resize:vertical}
+button{
+ background:#20354e;
+ color:var(--text);
+ border:1px solid #4d6988;
+ border-radius:10px;
+ padding:10px 14px;
+ margin:4px 3px 4px 0;
+ font-weight:650;
+ cursor:pointer;
+ transition:transform .1s ease, opacity .15s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button.primary{background:#14585c;border-color:var(--cyan)}
+button.gold{background:#5d471d;border-color:var(--gold)}
+button.voice{background:#312354;border-color:var(--purple)}
+button.danger{background:#471d24;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row>*{flex:1;min-width:170px}
+.card{
+ background:#0d1628;
+ border:1px solid #304564;
+ border-radius:12px;
+ padding:12px;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ gap:8px;
+}
+.card strong{color:var(--gold);font-size:14px}
+.card p{margin:0;font-size:12.5px;color:var(--muted)}
+.badge{
+ display:inline-block;
+ font-size:11px;
+ padding:2px 8px;
+ border-radius:99px;
+ background:#1a2b46;
+ color:var(--cyan);
+ width:fit-content;
+}
+.output{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ background:#08101e;
+ padding:13px;
+ border-radius:10px;
+ border-left:3px solid var(--cyan);
+ min-height:44px;
+ font-size:13.5px;
+}
+.small{font-size:12px;color:var(--muted)}
+.status{color:var(--green);font-size:13px}
+.voice-bar{color:var(--purple);font-size:12.5px;min-height:18px}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;margin:6px 12px 6px 0}
+.check input{width:auto;accent-color:var(--cyan)}
+.task{display:flex;align-items:flex-start;gap:9px;padding:8px;border-bottom:1px solid #263652}
+.task:last-child{border:0}
+.task input{width:auto;margin-top:3px;accent-color:var(--gold)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
 
-  const miniUniverse = {
-    active: false,
-    timer: null,
-    ionBrains: new Map(),
-    complexNuclei: [],
-    sustainability: 0,
-    cycles: 0,
-    optimalEnergy: 4.5,
-    optimalDensity: 0.35
+.sound-bar{
+ display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+ background:#091120;border:1px solid #2c3e61;border-radius:12px;
+ padding:10px 12px;margin-top:8px
+}
+.sound-bar label{font-size:12px;color:var(--muted)}
+.sound-bar input[type="range"]{width:130px;accent-color:var(--gold)}
+.core-freq-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px
+}
+.core-chip{
+ background:#0a1324;border:1px solid #2b4163;border-radius:11px;
+ padding:9px 10px;font-size:12px;display:flex;flex-direction:column;gap:5px
+}
+.core-chip strong{color:var(--cyan);font-size:12px}
+.core-chip span{color:var(--muted);font-size:11px}
+.core-chip button{padding:6px 10px;font-size:11px;margin:0;border-radius:8px}
+</style>
+</head>
+<body>
+<main id="IAH_THOUGHT_ENGINE">
+<header>
+ <h1>IAH ∞</h1>
+ <p>Núcleo Unificado · Producción + Modelos Reutilizables + Pensamiento Activo + Materia Simulada</p>
+ <div class="status" id="status">Núcleo unificado preparado</div>
+ <div class="voice-bar" id="voiceStatus">Voz en espera</div>
+ <div class="bar">
+  <span class="pill">Pensamientos activos: <b id="statThoughts">0</b></span>
+  <span class="pill">Plantillas: <b id="statTpl">0</b></span>
+  <span class="pill">Entregables: <b id="statDeliv">0</b></span>
+  <span class="pill">Tareas activas: <b id="statTasks">0</b></span>
+ </div>
+</header>
+
+<nav class="tabs">
+ <button class="primary" data-view="studio">⚡ Estudio & Pensamiento</button>
+ <button data-view="models">🧩 Modelos Reutilizables</button>
+ <button data-view="deliverables">📦 Entregables & Checklist</button>
+ <button data-view="memory">◉ Memoria & Reglas</button>
+ <button data-view="extensions">🧩 Extensiones instalables</button>
+</nav>
+
+<!-- VISTA 1: ESTUDIO PRODUCTIVO + PENSAMIENTO ACTIVO -->
+<section id="studio" class="view active">
+ <div class="panel">
+  <h2>01 · Definir objetivo, voz y sonido de núcleos</h2>
+
+  <div class="sound-bar">
+   <label class="check" style="margin:0"><input type="checkbox" id="synthEnabled" checked> Sonido electrónico de núcleos</label>
+   <label class="check" style="margin:0"><input type="checkbox" id="announceNewThought" checked> Anunciar cada pensamiento nuevo</label>
+   <label class="check" style="margin:0"><input type="checkbox" id="waveSyncAudio"> Pulso sutil con energía</label>
+   <div>
+    <label for="synthVol">Volumen synth: <span id="synthVolVal">35%</span></label>
+    <input id="synthVol" type="range" min="0" max="1" step="0.05" value="0.35">
+   </div>
+   <button class="voice" type="button" onclick="IAH_SONIDO.testAllCores()">🎛 Probar acordes de núcleos</button>
+   <button class="danger" type="button" onclick="IAH_SONIDO.muteAll()">🔇 Silenciar todo</button>
+  </div>
+  <div class="core-freq-grid" id="coreFreqGrid"></div>
+
+  <p class="small">Escribe un objetivo, carga una plantilla o deja que el pensamiento activo abra un nuevo enfoque conectado con el campo simulado.</p>
+  <div class="row">
+   <div>
+    <label class="small" for="category">Categoría del objetivo</label>
+    <select id="category">
+     <option value="plan">Plan de acción / Proyecto</option>
+     <option value="code">App Web / Código en un archivo</option>
+     <option value="study">Guía de estudio / Resumen estructurado</option>
+     <option value="content">Propuesta / Documento / Guion</option>
+     <option value="checklist">Lista de verificación operativa</option>
+    </select>
+   </div>
+   <div>
+    <label class="small" for="priority">Nivel de detalle</label>
+    <select id="priority">
+     <option value="rapido">Rápido (directo al grano)</option>
+     <option value="completo" selected>Completo (fases + criterios + riesgos)</option>
+    </select>
+   </div>
+  </div>
+  <div style="margin-top:8px">
+   <textarea id="goal" placeholder="Ejemplo: Diseñar un sistema de estudio interactivo con verificación paso a paso..."></textarea>
+  </div>
+  <div>
+   <button class="primary" onclick="runProductiveCycle(true)">⚡ PRODUCIR ENTREGABLE</button>
+   <button class="voice" onclick="activateNewThought()">🧠 PENSAR Y ACTIVAR NUEVO</button>
+   <button class="gold" onclick="executeAndTrack()" id="execBtn" disabled>✅ CONVERTIR A TAREAS Y VERIFICAR</button>
+   <button class="voice" onclick="listen()">🎙 DICTAR</button>
+   <button class="voice" onclick="speakDeliverable()">🔊 ESCUCHAR</button>
+   <button onclick="stopVoice()">⏹ SILENCIAR</button>
+  </div>
+  <div class="row">
+   <div>
+    <label class="small" for="voiceSelect">Voz del sistema</label>
+    <select id="voiceSelect"></select>
+   </div>
+   <div>
+    <label class="small" for="rateRange">Velocidad: <span id="rateVal">1.00x</span></label>
+    <input id="rateRange" type="range" min="0.8" max="1.35" step="0.05" value="1" oninput="updateRate()">
+   </div>
+  </div>
+  <div>
+   <label class="check"><input type="checkbox" id="autoSpeak"> Leer resumen en voz alta al producir</label>
+   <label class="check"><input type="checkbox" id="syncMatterOnThought" checked> Sincronizar campo y núcleo al activar nuevo pensamiento</label>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>02 · Entregable y pensamiento activo (V → P → I → A → E → H → V')</h2>
+  <div class="output" id="deliverableBox">El entregable estructurado aparecerá aquí al pulsar "Producir entregable" o "Pensar y activar nuevo".</div>
+  <div style="margin-top:8px">
+   <button onclick="copyDeliverable()">📋 COPIAR</button>
+   <button class="primary" onclick="saveDeliverable()">💾 GUARDAR ENTREGABLE</button>
+   <button onclick="saveAsReusableModel()">🧩 GUARDAR COMO MODELO</button>
+   <button onclick="nextIteration()">↻ EVOLUCIONAR (V')</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h2>03 · Registro del ciclo activo</h2>
+  <div class="output" id="cycleTrace">Sin ciclo activo todavía.</div>
+ </div>
+</section>
+
+<!-- VISTA 2: MODELOS REUTILIZABLES -->
+<section id="models" class="view">
+ <div class="panel">
+  <h2>🧩 Modelos reutilizables más usados</h2>
+  <p class="small">Plantillas listas para reutilizar y ordenar automáticamente por frecuencia de uso.</p>
+  <input id="modelSearch" placeholder="Filtrar modelos por nombre, categoría o palabra clave..." oninput="renderModels()">
+  <div class="grid" id="modelsGrid" style="margin-top:12px"></div>
+ </div>
+
+ <div class="panel">
+  <h2>➕ Crear nuevo modelo reutilizable</h2>
+  <div class="row">
+   <input id="newTplTitle" placeholder="Nombre del modelo">
+   <select id="newTplCat">
+    <option value="plan">Plan de acción / Proyecto</option>
+    <option value="code">App Web / Código</option>
+    <option value="study">Guía de estudio</option>
+    <option value="content">Propuesta / Documento</option>
+    <option value="checklist">Checklist operativo</option>
+   </select>
+  </div>
+  <div style="margin-top:8px">
+   <textarea id="newTplPrompt" placeholder="Plantilla del objetivo..."></textarea>
+  </div>
+  <button class="primary" onclick="addCustomModel()">GUARDAR MODELO REUTILIZABLE</button>
+ </div>
+</section>
+
+<!-- VISTA 3: ENTREGABLES Y CHECKLIST -->
+<section id="deliverables" class="view">
+ <div class="panel">
+  <h2>✅ Checklist de ejecución activa</h2>
+  <div class="row">
+   <input id="manualTask" placeholder="Añadir tarea manual...">
+   <button onclick="addManualTask()" style="flex:none">Añadir</button>
+   <button class="danger" onclick="clearCompletedTasks()" style="flex:none">Limpiar completadas</button>
+  </div>
+  <div id="tasksBox" style="margin-top:10px"></div>
+ </div>
+
+ <div class="panel">
+  <h2>📦 Biblioteca de entregables producidos</h2>
+  <div id="deliverablesList" class="output">Aún no has guardado entregables.</div>
+  <button onclick="exportAll()">⬇ EXPORTAR TODO (JSON)</button>
+ </div>
+</section>
+
+<!-- VISTA 4: MEMORIA Y REGLAS -->
+<section id="memory" class="view">
+ <div class="panel">
+  <h2>🌱 Reglas de calidad y preferencias activas</h2>
+  <textarea id="ruleInput" placeholder="Nueva regla de producción..."></textarea>
+  <button class="primary" onclick="addRule()">INCORPORAR REGLA</button>
+  <div id="rulesBox" class="output" style="margin-top:8px">Sin reglas activas.</div>
+ </div>
+
+ <div class="panel">
+  <h2>◉ Historial de ciclos</h2>
+  <div id="historyBox" class="output">Sin historial registrado.</div>
+  <button class="danger" onclick="clearHistory()">BORRAR HISTORIAL</button>
+ </div>
+</section>
+
+<!-- VISTA 5: EXTENSIONES INSTALABLES -->
+<section id="extensions" class="view">
+ <div class="panel">
+  <h2>🧩 Centro de extensiones IAH</h2>
+  <p class="small">Instala módulos locales, activa o desactiva funciones y amplía IAH sin modificar el núcleo principal.</p>
+  <div class="bar"><span class="pill">Instaladas: <b id="iahExtCount">0</b></span><span class="pill">Disponibles: <b id="iahExtAvailable">0</b></span></div>
+  <div id="iahExtensionCatalog" class="grid" style="margin-top:12px"></div>
+ </div>
+ <div class="panel">
+  <h2>📥 Instalar una extensión externa</h2>
+  <p class="small">Carga un archivo JavaScript de extensión (.js) creado para la API de IAH. Instala únicamente código de fuentes en las que confíes: una extensión externa puede acceder a los datos y funciones de esta página.</p>
+  <input type="file" id="iahExtensionFile" accept=".js,text/javascript">
+  <button class="primary" type="button" id="iahInstallFileBtn">INSTALAR ARCHIVO .JS</button>
+  <div id="iahExtensionMessage" class="status" style="margin-top:10px">Esperando una extensión.</div>
+ </div>
+ <div class="panel">
+  <h2>⚙️ Módulos activos</h2>
+  <div id="iahInstalledExtensions" class="output">No hay extensiones instaladas.</div>
+  <button type="button" onclick="IAH_EXTENSIONS.exportManifest()">⬇ EXPORTAR LISTA DE EXTENSIONES</button>
+ </div>
+ <div id="iahExtensionPanels"></div>
+</section>
+
+<footer>
+ IAH ∞ · Núcleo Unificado Local · Producción, Modelos, Voz y Simulación de Núcleos
+</footer>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const KEYS = {
+ models: "IAH_UNI_MODELS_V1",
+ deliverables: "IAH_UNI_DELIV_V1",
+ tasks: "IAH_UNI_TASKS_V1",
+ rules: "IAH_UNI_RULES_V1",
+ history: "IAH_UNI_HIST_V1"
+};
+
+function loadJSON(key, fallback){
+ try{
+  const v = JSON.parse(localStorage.getItem(key));
+  return v !== null && v !== undefined ? v : fallback;
+ }catch{ return fallback; }
+}
+
+function saveJSON(key, val){
+ try{ localStorage.setItem(key, JSON.stringify(val)); }
+ catch{ setStatus("No se pudo guardar en almacenamiento local."); }
+ updateCounters();
+}
+
+const DEFAULT_MODELS = [
+ {
+  id: "tpl-plan-proyecto",
+  title: "Plan de proyecto de principio a fin",
+  cat: "plan",
+  uses: 12,
+  desc: "Define meta, entregables mínimos, hitos, recursos y riesgos.",
+  prompt: "Diseñar un plan completo de ejecución para [OBJETIVO], definiendo meta verificable, etapas prioritarias, recursos necesarios y criterios de éxito."
+ },
+ {
+  id: "tpl-guia-estudio",
+  title: "Guía de estudio y autoevaluación",
+  cat: "study",
+  uses: 10,
+  desc: "Resume conceptos clave, ejemplos aplicados y preguntas de práctica.",
+  prompt: "Crear una guía de estudio clara sobre [TEMA] con definición esencial, 3 ejemplos prácticos, errores comunes y preguntas de autoevaluación."
+ },
+ {
+  id: "tpl-app-html",
+  title: "Prototipo Web HTML/CSS/JS en 1 archivo",
+  cat: "code",
+  uses: 9,
+  desc: "Estructura interfaz, estado local, validación y acciones principales.",
+  prompt: "Diseñar la arquitectura y componentes de una aplicación web autocontenida en un solo archivo HTML para [OBJETIVO], con guardado local y controles claros."
+ },
+ {
+  id: "tpl-propuesta",
+  title: "Propuesta ejecutiva / Presentación de idea",
+  cat: "content",
+  uses: 8,
+  desc: "Problema, solución propuesta, beneficios medibles y próximos pasos.",
+  prompt: "Redactar una propuesta estructurada sobre [OBJETIVO] que explique el problema actual, la solución propuesta, los beneficios concretos y el plan de arranque."
+ },
+ {
+  id: "tpl-checklist-calidad",
+  title: "Checklist de verificación y mejora",
+  cat: "checklist",
+  uses: 7,
+  desc: "Audita paso a paso que un trabajo esté completo antes de entregarlo.",
+  prompt: "Generar una lista de verificación paso a paso para comprobar la calidad, funcionalidad y claridad de [OBJETIVO] antes de su entrega final."
+ }
+];
+
+const state = {
+ models: loadJSON(KEYS.models, DEFAULT_MODELS),
+ deliverables: loadJSON(KEYS.deliverables, []),
+ tasks: loadJSON(KEYS.tasks, []),
+ rules: loadJSON(KEYS.rules, [
+  "Diferenciar hechos verificados de ideas o supuestos.",
+  "Entregar pasos accionables y medibles."
+ ]),
+ history: loadJSON(KEYS.history, []),
+ current: null,
+ cycleCount: 0,
+ activeThoughts: 0
+};
+
+function updateCounters(){
+ $("statThoughts").textContent = state.activeThoughts;
+ $("statTpl").textContent = state.models.length;
+ $("statDeliv").textContent = state.deliverables.length;
+ $("statTasks").textContent = state.tasks.filter(t => !t.done).length;
+}
+
+function setStatus(msg){ $("status").textContent = msg; }
+function setVoiceStatus(msg){ $("voiceStatus").textContent = msg; }
+
+document.querySelectorAll("[data-view]").forEach(btn => {
+ btn.onclick = () => {
+  const id = btn.dataset.view;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("primary", b.dataset.view === id));
+ };
+});
+
+function extractKeywords(text){
+ const words = text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 3);
+ return [...new Set(words)].slice(0, 6);
+}
+
+function generateDeliverableText(goal, cat, detail, extraAngle = ""){
+ const keys = extractKeywords(goal);
+ const rulesSection = state.rules.length
+  ? "\nCRITERIOS DE CALIDAD APLICADOS:\n" + state.rules.map(r => `• ${r}`).join("\n")
+  : "";
+ const angleLine = extraAngle ? `Ángulo activado: ${extraAngle}\n` : "";
+
+ const templates = {
+  plan: [
+   `PLAN DE ACCIÓN OPERATIVO`,
+   `Objetivo: ${goal}`,
+   angleLine + `Conceptos clave: ${keys.join(", ") || "definición general"}`,
+   `1. Meta verificable: lograr una primera versión funcional y comprobable de "${goal}".`,
+   `2. Preparación: reunir datos, insumos y límites reales.`,
+   `3. Construcción: desarrollar el núcleo principal sin dispersión.`,
+   `4. Verificación (H → V'): comprobar resultados y abrir la siguiente iteración.`,
+   detail === "completo" ? `5. Riesgos: evitar suposiciones sin prueba y validar cada etapa.` : ``
+  ],
+  code: [
+   `ARQUITECTURA DE APLICACIÓN WEB (1 ARCHIVO)`,
+   `Proyecto: ${goal}`,
+   angleLine,
+   `1. Interfaz y estilo: diseño responsivo con contraste claro y controles accesibles.`,
+   `2. Estado y persistencia: manejo centralizado en JavaScript con localStorage.`,
+   `3. Seguridad y pruebas: uso de textContent/createElement y prueba de casos límite.`,
+   detail === "completo" ? `4. Respaldo: exportación en JSON y verificación tras recargar.` : ``
+  ],
+  study: [
+   `GUÍA DE ESTUDIO ESTRUCTURADA`,
+   `Tema: ${goal}`,
+   angleLine,
+   `1. Concepto central y términos clave: ${keys.join(", ") || "ideas esenciales"}.`,
+   `2. Síntesis propia: explicar el tema en palabras sencillas y directas.`,
+   `3. Práctica: resolver ejemplos concretos y preguntas de autoevaluación.`,
+   detail === "completo" ? `4. Repaso: identificar dudas y verificar qué quedó dominado.` : ``
+  ],
+  content: [
+   `PROPUESTA ESTRUCTURADA`,
+   `Tema: ${goal}`,
+   angleLine,
+   `1. Problema o necesidad actual.`,
+   `2. Propuesta clara y solución práctica.`,
+   `3. Beneficios observables y siguiente paso concreto.`
+  ],
+  checklist: [
+   `CHECKLIST DE VERIFICACIÓN`,
+   `Objetivo: ${goal}`,
+   angleLine,
+   `[ ] 1. Objetivo claro y delimitado.`,
+   `[ ] 2. Insumos y datos listos.`,
+   `[ ] 3. Entregable construido y probado.`,
+   `[ ] 4. Errores corregidos y entrega confirmada.`
+  ]
+ };
+
+ return templates[cat].filter(Boolean).join("\n") + rulesSection;
+}
+
+function buildActionTasks(goal, cat){
+ const map = {
+  plan: [`Definir meta medible: ${goal}`, `Reunir insumos necesarios`, `Construir primera versión`, `Verificar y registrar mejoras`],
+  code: [`Diseñar interfaz para: ${goal}`, `Implementar lógica y guardado local`, `Probar errores y casos límite`, `Verificar funcionamiento final`],
+  study: [`Resumir concepto clave: ${goal}`, `Resolver 2 ejemplos prácticos`, `Responder autoevaluación`, `Repasar puntos pendientes`],
+  content: [`Esquematizar puntos de: ${goal}`, `Redactar borrador completo`, `Revisar claridad y coherencia`, `Preparar versión final`],
+  checklist: [`Revisar criterios de: ${goal}`, `Ejecutar cada punto del control`, `Corregir hallazgos`, `Confirmar verificación`]
+ };
+ return map[cat] || map.plan;
+}
+
+function runProductiveCycle(isFresh = true, extraAngle = ""){
+ const rawGoal = $("goal").value.trim();
+ const goal = rawGoal || "Explorar un nuevo objetivo productivo y verificable";
+
+ const cat = $("category").value;
+ const detail = $("priority").value;
+ state.cycleCount++;
+
+ const keywords = extractKeywords(goal);
+ const deliverable = generateDeliverableText(goal, cat, detail, extraAngle);
+ const steps = buildActionTasks(goal, cat);
+
+ state.current = {
+  cycle: state.cycleCount,
+  baseGoal: isFresh || !state.current ? goal : state.current.baseGoal,
+  goal,
+  cat,
+  detail,
+  keywords,
+  deliverable,
+  steps,
+  at: new Date().toISOString()
+ };
+
+ $("deliverableBox").textContent = deliverable;
+ $("execBtn").disabled = false;
+
+ $("cycleTrace").textContent =
+  `CICLO #${state.cycleCount}\n` +
+  `• V → P: ${keywords.length} conceptos (${keywords.join(", ") || "general"}) · Categoría "${cat}"\n` +
+  `• I → A: Entregable generado (${state.rules.length} regla(s)) con ${steps.length} tareas listas\n` +
+  `• E → H: Pendiente de convertir a tareas y verificar` +
+  (extraAngle ? `\n• Pensamiento activo: ${extraAngle}` : ``);
+
+ setStatus(`Entregable listo (Ciclo #${state.cycleCount}).`);
+ if($("autoSpeak").checked) speakDeliverable();
+}
+
+function activateNewThought(){
+ state.activeThoughts++;
+ updateCounters();
+
+ const angles = [
+  "Enfoque de prototipo rápido y prueba inmediata",
+  "Enfoque de simplificación y eliminación de pasos innecesarios",
+  "Enfoque de conexión entre conceptos y ejemplos reales",
+  "Enfoque de validación rigurosa y detección de fallos"
+ ];
+ const chosenAngle = angles[(state.activeThoughts - 1) % angles.length];
+
+ if(window.IAH_SONIDO){
+  window.IAH_SONIDO.playCoreTone(5, 1.15, 0.45);
+ }
+
+ if($("syncMatterOnThought").checked && window.IAH_MATERIA){
+  window.IAH_MATERIA.openIllogicalCore();
+  window.IAH_MATERIA.start();
+ }
+
+ runProductiveCycle(false, chosenAngle);
+ setStatus(`Nuevo pensamiento #${state.activeThoughts} activado: ${chosenAngle}.`);
+
+ const annEl = $("announceNewThought");
+ if(annEl && annEl.checked && "speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`Nuevo pensamiento ${state.activeThoughts}: ${chosenAngle}`);
+  const chosen = voices.find(v => v.name === $("voiceSelect").value);
+  if(chosen) u.voice = chosen;
+  u.lang = chosen ? chosen.lang : "es-CO";
+  u.rate = Number($("rateRange").value || 1);
+  speechSynthesis.speak(u);
+ }
+}
+
+function executeAndTrack(){
+ if(!state.current) return;
+ state.current.steps.forEach(text => {
+  state.tasks.push({
+   id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+   text,
+   done: false
+  });
+ });
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+
+ state.history.push({
+  cycle: state.current.cycle,
+  goal: state.current.goal,
+  cat: state.current.cat,
+  at: new Date().toISOString()
+ });
+ saveJSON(KEYS.history, state.history);
+ renderHistory();
+
+ $("cycleTrace").textContent += `\n• E → H (Verificado): ${state.current.steps.length} tareas enviadas al Checklist.`;
+ $("execBtn").disabled = true;
+ setStatus("Tareas enviadas al Checklist y ciclo registrado.");
+}
+
+function nextIteration(){
+ if(!state.current){ runProductiveCycle(true); return; }
+ const nextGoal = `Iteración mejorada (V') de: ${state.current.baseGoal}`;
+ $("goal").value = nextGoal;
+ runProductiveCycle(false);
+}
+
+function renderModels(){
+ const q = ($("modelSearch").value || "").trim().toLowerCase();
+ const grid = $("modelsGrid");
+ grid.replaceChildren();
+
+ const sorted = [...state.models]
+  .filter(m => !q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.cat.includes(q))
+  .sort((a, b) => (b.uses || 0) - (a.uses || 0));
+
+ if(!sorted.length){ grid.textContent = "Sin coincidencias."; return; }
+
+ sorted.forEach(m => {
+  const card = document.createElement("div");
+  card.className = "card";
+  const top = document.createElement("div");
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = `${m.cat.toUpperCase()} · Usado ${m.uses || 0}x`;
+  const title = document.createElement("strong");
+  title.style.display = "block";
+  title.style.marginTop = "6px";
+  title.textContent = m.title;
+  const desc = document.createElement("p");
+  desc.style.marginTop = "4px";
+  desc.textContent = m.desc;
+  top.append(badge, title, desc);
+
+  const actions = document.createElement("div");
+  const useBtn = document.createElement("button");
+  useBtn.className = "primary";
+  useBtn.textContent = "Usar modelo";
+  useBtn.onclick = () => {
+   m.uses = (m.uses || 0) + 1;
+   saveJSON(KEYS.models, state.models);
+   renderModels();
+   $("category").value = m.cat;
+   $("goal").value = m.prompt;
+   document.querySelector('[data-view="studio"]').click();
+   $("goal").focus();
+   setStatus(`Modelo "${m.title}" cargado.`);
+  };
+  actions.append(useBtn);
+
+  if(!m.id.startsWith("tpl-")){
+   const delBtn = document.createElement("button");
+   delBtn.className = "danger";
+   delBtn.textContent = "Eliminar";
+   delBtn.onclick = () => {
+    state.models = state.models.filter(x => x.id !== m.id);
+    saveJSON(KEYS.models, state.models);
+    renderModels();
+   };
+   actions.append(delBtn);
+  }
+  card.append(top, actions);
+  grid.append(card);
+ });
+}
+
+function addCustomModel(){
+ const title = $("newTplTitle").value.trim();
+ const cat = $("newTplCat").value;
+ const prompt = $("newTplPrompt").value.trim();
+ if(!title || !prompt){ setStatus("Completa nombre y plantilla."); return; }
+ state.models.push({ id: "custom-" + Date.now().toString(36), title, cat, uses: 1, desc: "Modelo personalizado.", prompt });
+ saveJSON(KEYS.models, state.models);
+ renderModels();
+ $("newTplTitle").value = "";
+ $("newTplPrompt").value = "";
+ setStatus(`Modelo "${title}" guardado.`);
+}
+
+function saveAsReusableModel(){
+ const goal = $("goal").value.trim();
+ if(!goal){ setStatus("Escribe un objetivo antes de guardarlo como modelo."); return; }
+ state.models.push({ id: "custom-" + Date.now().toString(36), title: goal.slice(0, 48), cat: $("category").value, uses: 1, desc: "Guardado desde el estudio.", prompt: goal });
+ saveJSON(KEYS.models, state.models);
+ renderModels();
+ setStatus("Guardado como modelo reutilizable.");
+}
+
+function saveDeliverable(){
+ if(!state.current){ setStatus("Genera primero un entregable."); return; }
+ state.deliverables.unshift({ title: state.current.goal, cat: state.current.cat, text: state.current.deliverable, at: new Date().toISOString() });
+ saveJSON(KEYS.deliverables, state.deliverables);
+ renderDeliverables();
+ setStatus("Entregable guardado.");
+}
+
+async function copyDeliverable(){
+ if(!state.current){ setStatus("No hay entregable para copiar."); return; }
+ try{ await navigator.clipboard.writeText(state.current.deliverable); setStatus("Copiado al portapapeles."); }
+ catch{ setStatus("No se pudo copiar automáticamente."); }
+}
+
+function renderDeliverables(){
+ $("deliverablesList").textContent = state.deliverables.length
+  ? state.deliverables.map((d, i) => `#${i + 1} · [${d.cat.toUpperCase()}] ${d.title}\n${d.text}`).join("\n\n==============================\n\n")
+  : "Aún no has guardado entregables.";
+}
+
+function renderTasks(){
+ const box = $("tasksBox");
+ box.replaceChildren();
+ if(!state.tasks.length){ box.textContent = "No hay tareas pendientes."; updateCounters(); return; }
+ state.tasks.forEach(t => {
+  const row = document.createElement("div");
+  row.className = "task" + (t.done ? " done" : "");
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = t.done;
+  cb.onchange = () => { t.done = cb.checked; saveJSON(KEYS.tasks, state.tasks); renderTasks(); };
+  const span = document.createElement("span");
+  span.style.flex = "1";
+  span.textContent = t.text;
+  row.append(cb, span);
+  box.append(row);
+ });
+ updateCounters();
+}
+
+function addManualTask(){
+ const text = $("manualTask").value.trim();
+ if(!text) return;
+ state.tasks.push({ id: Date.now().toString(36), text, done: false });
+ $("manualTask").value = "";
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+}
+
+function clearCompletedTasks(){
+ state.tasks = state.tasks.filter(t => !t.done);
+ saveJSON(KEYS.tasks, state.tasks);
+ renderTasks();
+}
+
+function addRule(){
+ const text = $("ruleInput").value.trim();
+ if(!text) return;
+ state.rules.push(text);
+ $("ruleInput").value = "";
+ saveJSON(KEYS.rules, state.rules);
+ renderRules();
+ setStatus("Regla incorporada.");
+}
+
+function renderRules(){
+ $("rulesBox").textContent = state.rules.length ? state.rules.map((r, i) => `${i + 1}. ${r}`).join("\n") : "Sin reglas activas.";
+}
+
+function renderHistory(){
+ $("historyBox").textContent = state.history.length
+  ? state.history.slice().reverse().map(h => `Ciclo #${h.cycle} [${h.cat}] — ${h.goal} (${h.at})`).join("\n")
+  : "Sin historial registrado.";
+}
+
+function clearHistory(){
+ if(!confirm("¿Borrar el historial de ciclos?")) return;
+ state.history = [];
+ saveJSON(KEYS.history, state.history);
+ renderHistory();
+}
+
+function exportAll(){
+ const payload = {
+  exportedAt: new Date().toISOString(),
+  models: state.models,
+  deliverables: state.deliverables,
+  tasks: state.tasks,
+  rules: state.rules,
+  history: state.history
+ };
+ const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ a.href = url;
+ a.download = "IAH_unificado.json";
+ a.click();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let voices = [];
+function populateVoices(){
+ if(!("speechSynthesis" in window)) { setVoiceStatus("Voz no disponible en este navegador."); return; }
+ voices = speechSynthesis.getVoices();
+ const sel = $("voiceSelect");
+ sel.replaceChildren();
+ const list = voices.filter(v => /es/i.test(v.lang));
+ (list.length ? list : voices).forEach(v => {
+  const o = document.createElement("option");
+  o.value = v.name;
+  o.textContent = `${v.name} (${v.lang})`;
+  sel.append(o);
+ });
+}
+if("speechSynthesis" in window){ populateVoices(); speechSynthesis.onvoiceschanged = populateVoices; }
+function updateRate(){ $("rateVal").textContent = Number($("rateRange").value || 1).toFixed(2) + "x"; }
+
+function speakDeliverable(){
+ if(!state.current || !("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const u = new SpeechSynthesisUtterance(state.current.deliverable);
+ const chosen = voices.find(v => v.name === $("voiceSelect").value);
+ if(chosen) u.voice = chosen;
+ u.lang = chosen ? chosen.lang : "es-CO";
+ u.rate = Number($("rateRange").value || 1);
+ u.onstart = () => setVoiceStatus("🔊 Leyendo...");
+ u.onend = () => setVoiceStatus("Lectura finalizada.");
+ speechSynthesis.speak(u);
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+ setVoiceStatus("Voz detenida.");
+}
+
+function listen(){
+ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!SR){ setVoiceStatus("Dictado por voz no disponible en este navegador."); return; }
+ const r = new SR();
+ r.lang = "es-CO";
+ r.onstart = () => setVoiceStatus("🎙 Escuchando...");
+ r.onresult = e => {
+  $("goal").value = e.results[0][0].transcript;
+  setVoiceStatus("🎙 Objetivo capturado.");
+  runProductiveCycle(true);
+ };
+ r.onerror = () => setVoiceStatus("No se pudo capturar la voz.");
+ r.start();
+}
+
+window.IAH_THOUGHT = {
+ activate(index){
+  state.activeThoughts++;
+  updateCounters();
+  if(window.IAH_SONIDO){
+   window.IAH_SONIDO.playCoreTone(index, 1.0, 0.36);
+  }
+  setStatus(`Núcleo sincronizado (#${index + 1}) · Pensamiento activo #${state.activeThoughts}`);
+ }
+};
+
+renderModels();
+renderDeliverables();
+renderTasks();
+renderRules();
+renderHistory();
+updateCounters();
+
+Object.assign(window, {
+ runProductiveCycle, activateNewThought, executeAndTrack, nextIteration,
+ renderModels, addCustomModel, saveAsReusableModel, saveDeliverable,
+ copyDeliverable, addManualTask, clearCompletedTasks, addRule,
+ clearHistory, exportAll, speakDeliverable, stopVoice, listen, updateRate
+});
+
+try { localStorage.setItem("IAH_UNI_HEALTHCHECK", "1"); localStorage.removeItem("IAH_UNI_HEALTHCHECK"); }
+catch { setStatus("Almacenamiento local restringido: las funciones siguen activas, pero no persistirán datos."); }
+</script>
+
+<script>
+/* =========================================================
+   IAH ∞ — SINTETIZADOR CON TIMBRES EM Y SECUENCIA MUSICAL
+========================================================= */
+window.IAH_SONIDO = (() => {
+ const CORE_PROFILES = [
+  { index: 0, name: "PERCEPCIÓN", freq: 220.0, type: "sine", vibRate: 4.0, vibDepth: 4 },
+  { index: 1, name: "RAZONAMIENTO", freq: 277.18, type: "triangle", vibRate: 5.5, vibDepth: 6 },
+  { index: 2, name: "NÚCLEO ILÓGICO", freq: 369.99, type: "sawtooth", vibRate: 9.0, vibDepth: 18 },
+  { index: 3, name: "CAMPO DE ONDAS", freq: 329.63, type: "sine", vibRate: 6.5, vibDepth: 11 },
+  { index: 4, name: "MATERIA", freq: 196.0, type: "triangle", vibRate: 3.5, vibDepth: 5 },
+  { index: 5, name: "TRANSFORMACIÓN", freq: 440.0, type: "sawtooth", vibRate: 7.2, vibDepth: 12 },
+  { index: 6, name: "VERIFICACIÓN", freq: 493.88, type: "sine", vibRate: 3.0, vibDepth: 3 },
+  { index: 7, name: "COORDINACIÓN", freq: 587.33, type: "triangle", vibRate: 5.0, vibDepth: 7 }
+ ];
+
+ const SCALES = {
+  periodic:   { label: "Periódica Iónica",  intervals: [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17, 19, 20, 22, 24] },
+  pentatonic: { label: "Pentatónica Mayor", intervals: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] },
+  dorian:     { label: "Dórica Armónica",   intervals: [0, 2, 3, 5, 7, 9, 10, 12, 14, 15, 17, 19, 24] },
+  minor:      { label: "Menor Armónica",    intervals: [0, 2, 3, 5, 7, 8, 11, 12, 14, 15, 17, 19, 20, 24] },
+  lydian:     { label: "Lidia Brillante",   intervals: [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 24] }
+ };
+
+ const EM_TIMBRES = {
+  polar:        { waveType: "sine",     harmType: "sine",     harmRatio: 2.0,  glideEnd: 1.0,  lfoRate: 2.5,  lfoDepth: 1.5,  filterMult: 3.0,  durBoost: 0.02 },
+  dipolar:      { waveType: "triangle", harmType: "sine",     harmRatio: 1.5,  glideEnd: 1.04, lfoRate: 5.0,  lfoDepth: 4.5,  filterMult: 3.6,  durBoost: 0.04 },
+  lorentz:      { waveType: "sawtooth", harmType: "triangle", harmRatio: 1.25, glideEnd: 0.98, lfoRate: 11.0, lfoDepth: 10.0, filterMult: 4.2,  durBoost: 0.05 },
+  estacionario: { waveType: "sine",     harmType: "triangle", harmRatio: 3.0,  glideEnd: 1.0,  lfoRate: 1.2,  lfoDepth: 0.8,  filterMult: 3.8,  durBoost: 0.07 },
+  espiral:      { waveType: "triangle", harmType: "sawtooth", harmRatio: 1.5,  glideEnd: 1.12, lfoRate: 7.5,  lfoDepth: 6.5,  filterMult: 4.0,  durBoost: 0.06 },
+  cuadrupolar:  { waveType: "square",   harmType: "sine",     harmRatio: 2.0,  glideEnd: 0.95, lfoRate: 6.0,  lfoDepth: 3.5,  filterMult: 5.2,  durBoost: 0.01 },
+  solenoidal:   { waveType: "sawtooth", harmType: "sine",     harmRatio: 2.5,  glideEnd: 1.02, lfoRate: 14.0, lfoDepth: 7.0,  filterMult: 4.6,  durBoost: 0.05 }
+ };
+
+ const NOTE_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+
+ let ctx = null;
+ let masterGain = null;
+ let lastEnergyPulse = 0;
+ let activeVoices = 0;
+ const MAX_VOICES = 14;
+ const sequenceBuffer = [];
+ const MAX_SEQUENCE = 24;
+ let seqTimers = [];
+
+ function getVolume(){
+  const el = document.getElementById("synthVol");
+  return el ? Number(el.value) : 0.35;
+ }
+
+ function isEnabled(){
+  const el = document.getElementById("synthEnabled");
+  return el ? el.checked : true;
+ }
+
+ function ensureAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!ctx){
+   ctx = new AC();
+   masterGain = ctx.createGain();
+   masterGain.gain.value = getVolume();
+   masterGain.connect(ctx.destination);
+  }
+  if(ctx.state === "suspended"){
+   ctx.resume().catch(() => {});
+  }
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(getVolume(), ctx.currentTime, 0.02);
+  }
+  return ctx;
+ }
+
+ function setVolume(val){
+  const clamped = Math.max(0, Math.min(1, Number(val)));
+  const el = document.getElementById("synthVol");
+  const label = document.getElementById("synthVolVal");
+  if(el) el.value = String(clamped);
+  if(label) label.textContent = Math.round(clamped * 100) + "%";
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(clamped, ctx.currentTime, 0.02);
+  }
+ }
+
+ function playCoreTone(coreIndex, energyFactor = 1, durationSec = 0.42){
+  if(!isEnabled()) return;
+  const audioCtx = ensureAudio();
+  if(!audioCtx || !masterGain) return;
+
+  const profile = CORE_PROFILES[coreIndex % CORE_PROFILES.length] || CORE_PROFILES[0];
+  const now = audioCtx.currentTime;
+  const scale = Math.max(0.75, Math.min(1.65, 0.85 + energyFactor * 0.15));
+  const baseFreq = profile.freq * scale;
+
+  const osc = audioCtx.createOscillator();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const env = audioCtx.createGain();
+
+  osc.type = profile.type;
+  osc.frequency.setValueAtTime(baseFreq, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(80, baseFreq * 1.06), now + durationSec * 0.65);
+
+  lfo.type = "sine";
+  lfo.frequency.setValueAtTime(profile.vibRate, now);
+  lfoGain.gain.setValueAtTime(profile.vibDepth, now);
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(Math.min(4200, baseFreq * 4.5), now);
+
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.linearRampToValueAtTime(0.28, now + 0.03);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+  osc.connect(filter);
+  filter.connect(env);
+  env.connect(masterGain);
+
+  osc.start(now);
+  lfo.start(now);
+  osc.stop(now + durationSec + 0.02);
+  lfo.stop(now + durationSec + 0.02);
+ }
+
+ function semitoneToFreq(semitoneOffset, baseFreq = 261.63){
+  return baseFreq * Math.pow(2, semitoneOffset / 12);
+ }
+
+ function semitoneToNoteName(semitoneOffset){
+  const normalized = ((Math.round(semitoneOffset) % 12) + 12) % 12;
+  const octave = 4 + Math.floor(Math.round(semitoneOffset) / 12);
+  return `${NOTE_NAMES[normalized]}${octave}`;
+ }
+
+ function triggerSynthesizedNote({ freq, noteName, emType = "polar", charge = 0, lengthRatio = 0.35, resonant = false, velocity = 1 }){
+  if(!isEnabled()) return null;
+  if(activeVoices >= MAX_VOICES) return null;
+  const audioCtx = ensureAudio();
+  if(!audioCtx || !masterGain) return null;
+
+  const timbre = EM_TIMBRES[emType] || EM_TIMBRES.polar;
+  const absQ = Math.abs(Math.max(-3, Math.min(3, Math.round(Number(charge) || 0))));
+  const now = audioCtx.currentTime;
+  const duration = Math.min(0.72, Math.max(0.14, 0.14 + lengthRatio * 0.30 + absQ * 0.025 + timbre.durBoost + (resonant ? 0.07 : 0)));
+  const peakGain = Math.min(0.22, Math.max(0.055, 0.075 + absQ * 0.018 + (resonant ? 0.035 : 0) + Math.min(0.055, velocity * 0.018)));
+
+  const osc = audioCtx.createOscillator();
+  const harmonic = audioCtx.createOscillator();
+  const harmonicGain = audioCtx.createGain();
+  const lfo = audioCtx.createOscillator();
+  const lfoGain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const env = audioCtx.createGain();
+
+  osc.type = timbre.waveType;
+  const endFactor = emType === "espiral" && charge < 0 ? 1 / timbre.glideEnd : timbre.glideEnd;
+  osc.frequency.setValueAtTime(freq, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(85, freq * endFactor), now + duration);
+
+  lfo.type = "sine";
+  lfo.frequency.setValueAtTime(timbre.lfoRate + Math.min(6, velocity * 0.8), now);
+  lfoGain.gain.setValueAtTime(timbre.lfoDepth * (0.6 + absQ * 0.25), now);
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  harmonic.type = timbre.harmType;
+  harmonic.frequency.setValueAtTime(freq * timbre.harmRatio, now);
+  harmonicGain.gain.setValueAtTime((timbre.waveType === "square" ? 0.03 : 0.055) + absQ * 0.025 + (resonant ? 0.025 : 0), now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(Math.min(5000, freq * (timbre.filterMult + absQ * 0.45 - lengthRatio * 0.9)), now);
+
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.linearRampToValueAtTime(peakGain, now + 0.014);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+  osc.connect(filter);
+  harmonic.connect(harmonicGain);
+  harmonicGain.connect(filter);
+  filter.connect(env);
+  env.connect(masterGain);
+
+  activeVoices++;
+  osc.start(now);
+  harmonic.start(now);
+  lfo.start(now);
+  osc.stop(now + duration + 0.02);
+  harmonic.stop(now + duration + 0.02);
+  lfo.stop(now + duration + 0.02);
+  osc.onended = () => {
+   activeVoices = Math.max(0, activeVoices - 1);
   };
 
-  function ionAffinity(a, b){
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const dist = Math.hypot(dx, dy) + 1;
-    const comp = -(a.charge * b.charge) / 9;
-    const prox = 1 / (1 + dist / 85);
-    const phaseSync = Math.cos((a.phase || 0) - (b.phase || 0));
-    return comp * 1.4 * prox + 0.35 * phaseSync;
+  return { noteName, freq: Math.round(freq) };
+ }
+
+ function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, emType = "polar", waveLabel = "", ionLabel = "", charge = 0, atomicNumber = 1, resonant = false, velocity = 1, recordSequence = true }){
+  if(!isEnabled()) return null;
+  const musicEl = document.getElementById("iahWaveMusicToggle");
+  if(musicEl && !musicEl.checked) return null;
+
+  const scaleObj = SCALES[scaleKey] || SCALES.periodic;
+  const intervals = scaleObj.intervals;
+
+  const clampedLen = Math.max(20, Math.min(140, Number(perimeterPx) || 40));
+  const lengthRatio = (clampedLen - 20) / 120;
+  const q = Math.max(-3, Math.min(3, Math.round(Number(charge) || 0)));
+  const zNum = Math.max(1, Math.min(118, Math.round(Number(atomicNumber) || 1)));
+
+  const periodicStep = (zNum + (q + 3) * 2 + Math.round((1 - lengthRatio) * 5)) % intervals.length;
+  const waveShift = [0, 2, 4, 5, 7, 9, 11][waveIndex % 7] || 0;
+  const chargeShift = q * 1.5;
+  const semitone = intervals[periodicStep] + chargeShift + waveShift;
+  const freq = semitoneToFreq(semitone, 261.63);
+  const noteName = semitoneToNoteName(semitone);
+
+  const played = triggerSynthesizedNote({ freq, noteName, emType, charge: q, lengthRatio, resonant, velocity });
+  if(!played) return null;
+
+  if(recordSequence){
+   sequenceBuffer.push({
+    noteName,
+    freq: Math.round(freq),
+    emType,
+    waveLabel,
+    ionLabel,
+    charge: q,
+    lengthRatio,
+    resonant
+   });
+   if(sequenceBuffer.length > MAX_SEQUENCE){
+    sequenceBuffer.shift();
+   }
   }
 
-  function stepIonMiniAIs(state){
-    const ions = state.particles || [];
-    if (!ions.length) return [];
-    const eNorm = Math.min(1.5, (state.frequency || 2) * (state.interaction || 1) / 4);
-    const activeBrains = [];
+  return { noteName, lengthPx: Math.round(clampedLen), charge: q, freq: Math.round(freq), seqCount: sequenceBuffer.length };
+ }
 
-    for (const ion of ions){
-      let bestPartner = null;
-      let bestScore = -Infinity;
+ function playSequence(onStep){
+  seqTimers.forEach(t => clearTimeout(t));
+  seqTimers = [];
 
-      for (const other of ions){
-        if (other.id === ion.id) continue;
-        const s = ionAffinity(ion, other);
-        if (s > bestScore){
-          bestScore = s;
-          bestPartner = other;
-        }
-      }
+  if(!sequenceBuffer.length) return 0;
+  setVolume(getVolume() || 0.35);
+  ensureAudio();
 
-      const threshold = 0.42 + (ion.atomicNumber % 5) * 0.03;
-      const rawScore = 0.9 * (Math.abs(ion.charge) / 3) + 0.8 * eNorm + 1.3 * Math.max(0, bestScore) - threshold;
-      const activation = sigmoid(rawScore * 3.2);
+  const items = sequenceBuffer.slice();
+  items.forEach((item, idx) => {
+   const timer = setTimeout(() => {
+    triggerSynthesizedNote({
+     freq: item.freq,
+     noteName: item.noteName,
+     emType: item.emType,
+     charge: item.charge,
+     lengthRatio: item.lengthRatio,
+     resonant: item.resonant,
+     velocity: 1.2
+    });
+    if(typeof onStep === "function"){
+     onStep(item, idx + 1, items.length);
+    }
+   }, idx * 240);
+   seqTimers.push(timer);
+  });
 
-      let mode = "OBSERVAR";
-      if (activation >= 0.65 && bestPartner){
-        mode = "ENSAMBLAR";
-        const dx = bestPartner.x - ion.x;
-        const dy = bestPartner.y - ion.y;
-        const d = Math.hypot(dx, dy) + 1;
-        ion.fx += (dx / d) * 0.018 * activation;
-        ion.fy += (dy / d) * 0.018 * activation;
-      } else if (eNorm > 1.15){
-        mode = "REGULAR";
-        ion.vx *= 0.96;
-        ion.vy *= 0.96;
-      }
+  return items.length;
+ }
 
-      const brain = {
-        ionId: ion.id,
-        formula: ion.formula,
-        charge: ion.charge,
-        activation: Number(activation.toFixed(2)),
-        mode,
-        partner: bestPartner ? bestPartner.formula : null,
-        affinity: Number(bestScore.toFixed(2))
-      };
-      miniUniverse.ionBrains.set(ion.id, brain);
-      if (activation >= 0.55) activeBrains.push(brain);
+ function clearSequence(){
+  seqTimers.forEach(t => clearTimeout(t));
+  seqTimers = [];
+  sequenceBuffer.length = 0;
+ }
+
+ function pulseByEnergy(energy){
+  const waveEl = document.getElementById("waveSyncAudio");
+  if(!waveEl || !waveEl.checked || !isEnabled()) return;
+  const now = performance.now();
+  if(now - lastEnergyPulse < 260) return;
+  lastEnergyPulse = now;
+  const norm = Math.max(0.6, Math.min(1.8, 0.7 + Number(energy || 0) * 0.12));
+  playCoreTone(3, norm, 0.16);
+ }
+
+ function testAllCores(){
+  ensureAudio();
+  CORE_PROFILES.forEach((p, i) => {
+   setTimeout(() => {
+    playCoreTone(p.index, 1.0, 0.28);
+    if(typeof setStatus === "function"){
+     setStatus(`Probando vibración · ${p.name} (${p.freq.toFixed(1)} Hz · ${p.vibRate} Hz vib)`);
+    }
+   }, i * 210);
+  });
+ }
+
+ function muteAll(){
+  seqTimers.forEach(t => clearTimeout(t));
+  seqTimers = [];
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  if(masterGain && ctx){
+   masterGain.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
+  }
+  if(typeof setVoiceStatus === "function") setVoiceStatus("🔇 Audio y voz silenciados.");
+ }
+
+ function renderCoreChips(){
+  const grid = document.getElementById("coreFreqGrid");
+  if(!grid) return;
+  grid.replaceChildren();
+  CORE_PROFILES.forEach(p => {
+   const chip = document.createElement("div");
+   chip.className = "core-chip";
+   const title = document.createElement("strong");
+   title.textContent = `${p.index + 1}. ${p.name}`;
+   const info = document.createElement("span");
+   info.textContent = `${p.freq.toFixed(1)} Hz · ${p.type} · vib ${p.vibRate} Hz`;
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.textContent = "🔊 Vibrar";
+   btn.onclick = () => {
+    setVolume(getVolume() || 0.35);
+    playCoreTone(p.index, 1.0, 0.45);
+   };
+   chip.append(title, info, btn);
+   grid.append(chip);
+  });
+ }
+
+ document.addEventListener("DOMContentLoaded", () => {
+  renderCoreChips();
+  const volEl = document.getElementById("synthVol");
+  if(volEl){
+   volEl.oninput = () => setVolume(volEl.value);
+  }
+ });
+
+ return {
+  profiles: CORE_PROFILES,
+  scales: SCALES,
+  playCoreTone,
+  playEdgeLengthSound,
+  playSequence,
+  clearSequence,
+  getSequenceLength: () => sequenceBuffer.length,
+  pulseByEnergy,
+  testAllCores,
+  setVolume,
+  muteAll
+ };
+})();
+if(document.readyState !== "loading"){
+ const grid = document.getElementById("coreFreqGrid");
+ if(grid && !grid.children.length){
+  const volEl = document.getElementById("synthVol");
+  if(volEl) volEl.oninput = () => window.IAH_SONIDO.setVolume(volEl.value);
+  window.IAH_SONIDO.profiles.forEach(p => {
+   const chip = document.createElement("div");
+   chip.className = "core-chip";
+   const title = document.createElement("strong");
+   title.textContent = `${p.index + 1}. ${p.name}`;
+   const info = document.createElement("span");
+   info.textContent = `${p.freq.toFixed(1)} Hz · ${p.type} · vib ${p.vibRate} Hz`;
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.textContent = "🔊 Vibrar";
+   btn.onclick = () => {
+    const v = Number(document.getElementById("synthVol")?.value || 0.35) || 0.35;
+    window.IAH_SONIDO.setVolume(v);
+    window.IAH_SONIDO.playCoreTone(p.index, 1.0, 0.45);
+   };
+   chip.append(title, info, btn);
+   grid.append(chip);
+  });
+ }
+}
+</script>
+
+<script>
+/* IAH ∞ — TRADUCTOR ENERGÍA A MATERIA-DATO */
+const IAH_TRADUCTOR = {
+  constantes: {
+    h: 6.62607015e-34,
+    c: 299792458,
+    kB: 1.380649e-23
+  },
+
+  energiaFotón(frecuenciaHz) {
+    if (!Number.isFinite(frecuenciaHz) || frecuenciaHz <= 0) {
+      throw new Error("Frecuencia inválida");
     }
 
-    return activeBrains;
-  }
+    const E = this.constantes.h * frecuenciaHz;
 
-  function buildComplexNuclei(state){
-    const ions = state.particles || [];
-    const visited = new Set();
-    const nuclei = [];
-
-    for (const seed of ions){
-      if (visited.has(seed.id)) continue;
-      const cluster = [seed];
-      for (const cand of ions){
-        if (cand.id === seed.id || visited.has(cand.id)) continue;
-        const dist = Math.hypot(cand.x - seed.x, cand.y - seed.y);
-        if (dist < 68 && cluster.length < 4){
-          cluster.push(cand);
-        }
-      }
-      if (cluster.length >= 2){
-        cluster.forEach(c => visited.add(c.id));
-
-        const counts = new Map();
-        let chargeSum = 0;
-        for (const item of cluster){
-          chargeSum += item.charge;
-          const prev = counts.get(item.symbol) || { symbol: item.symbol, count: 0, charge: item.charge };
-          prev.count++;
-          counts.set(item.symbol, prev);
-        }
-
-        const ordered = [...counts.values()].sort((x, y) => (y.charge - x.charge) || x.symbol.localeCompare(y.symbol));
-        const formula = ordered.map(o => `${o.symbol}${sub(o.count)}`).join("");
-        const balancePenalty = Math.min(1, Math.abs(chargeSum) / 4);
-        const stability = Math.max(0.1, Math.min(0.99, Number((0.86 - balancePenalty * 0.35 + (cluster.length - 2) * 0.04).toFixed(2))));
-
-        nuclei.push({
-          formula,
-          members: cluster.map(c => c.formula),
-          chargeSum,
-          stability,
-          age: 1
-        });
-      }
-    }
-
-    miniUniverse.complexNuclei = nuclei.slice(0, 8);
-    return miniUniverse.complexNuclei;
-  }
-
-  function stepSelfSustainingUniverse(){
-    const engine = window.IAH_MATERIA;
-    if (!engine || typeof engine.getState !== "function") return;
-    const st = engine.getState();
-    const analysis = typeof engine.analyzeMatter === "function" ? engine.analyzeMatter() : { energy: 3, coherence: 25 };
-
-    const activeBrains = stepIonMiniAIs(st);
-    const nuclei = buildComplexNuclei(st);
-    miniUniverse.cycles++;
-
-    const eDiff = (analysis.energy - miniUniverse.optimalEnergy) / miniUniverse.optimalEnergy;
-    const density = nuclei.length / Math.max(1, st.particles || 1);
-    const dDiff = (density - miniUniverse.optimalDensity) / Math.max(0.1, miniUniverse.optimalDensity);
-    const avgStab = nuclei.length
-      ? nuclei.reduce((acc, n) => acc + n.stability, 0) / nuclei.length
-      : 0.5;
-
-    const rawIndex = 100 * Math.exp(-(eDiff * eDiff + dDiff * dDiff)) * avgStab;
-    miniUniverse.sustainability = Number(Math.max(0, Math.min(100, rawIndex)).toFixed(1));
-
-    // Autorregulación del miniuniverso
-    const freqInput = document.getElementById("iahFreq");
-    if (freqInput){
-      let f = Number(freqInput.value);
-      if (analysis.energy > miniUniverse.optimalEnergy * 1.45 && f > 0.6){
-        f = Math.max(0.5, Number((f - 0.2).toFixed(1)));
-        freqInput.value = String(f);
-        freqInput.dispatchEvent(new Event("input"));
-      } else if (analysis.energy < miniUniverse.optimalEnergy * 0.45 && f < 6.5){
-        f = Math.min(7.0, Number((f + 0.2).toFixed(1)));
-        freqInput.value = String(f);
-        freqInput.dispatchEvent(new Event("input"));
-      }
-    }
-
-    renderMiniUniverseBox(activeBrains.length, nuclei);
-  }
-
-  function renderMiniUniverseBox(activeCount, nuclei){
-    let box = document.getElementById("iahMiniUniverseBox");
-    const host = document.getElementById("IAH_MATERIA_ENGINE");
-    if (!host) return;
-
-    if (!box){
-      box = document.createElement("div");
-      box.id = "iahMiniUniverseBox";
-      box.className = "translator-box";
-      box.style.borderLeftColor = "#54f1e2";
-      host.appendChild(box);
-    }
-
-    const nucleiSummary = nuclei.length
-      ? nuclei.map(n => `${n.formula} (est. ${Math.round(n.stability * 100)}%, q=${n.chargeSum >= 0 ? "+" + n.chargeSum : n.chargeSum})`).join(" · ")
-      : "formando primeros clústeres iónicos...";
-
-    box.textContent =
-      `🌌 MINIUNIVERSO AUTOSOSTENIBLE · Ciclo #${miniUniverse.cycles} · Sostenibilidad: ${miniUniverse.sustainability}%\n` +
-      `• Mini-IAs activas: ${activeCount} iones evaluando afinidad y energía en tiempo real\n` +
-      `• Núcleos complejos: ${nucleiSummary}`;
-  }
-
-  function attachUI(){
-    const controls = document.querySelector("#IAH_MATERIA_ENGINE .controls");
-    if (!controls || document.getElementById("iahToggleMiniUniverse")) return;
-
-    const btn = document.createElement("button");
-    btn.id = "iahToggleMiniUniverse";
-    btn.type = "button";
-    btn.textContent = "🌌 MINIUNIVERSO AUTO";
-    btn.onclick = () => {
-      miniUniverse.active = !miniUniverse.active;
-      btn.style.borderColor = miniUniverse.active ? "#ffd36a" : "#54f1e2";
-      if (miniUniverse.active){
-        if (window.IAH_MATERIA?.start) window.IAH_MATERIA.start();
-        stepSelfSustainingUniverse();
-        miniUniverse.timer = setInterval(stepSelfSustainingUniverse, 1400);
-        if (typeof window.setStatus === "function"){
-          window.setStatus("Miniuniverso autosostenible activo: iones operando como mini-IAs.");
-        }
-      } else {
-        clearInterval(miniUniverse.timer);
-        miniUniverse.timer = null;
-        if (typeof window.setStatus === "function"){
-          window.setStatus("Miniuniverso autosostenible en pausa.");
-        }
-      }
+    return {
+      energia_J: E,
+      frecuencia_Hz: frecuenciaHz,
+      longitud_onda_m: this.constantes.c / frecuenciaHz,
+      masa_equivalente_kg:
+        E / (this.constantes.c ** 2)
     };
-    controls.appendChild(btn);
-    renderMiniUniverseBox(0, []);
+  },
+
+  traducirDato(magnitudes) {
+    return {
+      tipo: "MATERIA_DATO",
+      origen: "MODELO_FISICO",
+      fecha: new Date().toISOString(),
+      magnitudes,
+      estado: "CALCULADO",
+      materializacion_fisica: false
+    };
+  },
+
+  procesar(frecuenciaHz) {
+    const energia = this.energiaFotón(frecuenciaHz);
+    return this.traducirDato(energia);
+  }
+};
+
+window.IAH_TRADUCTOR = IAH_TRADUCTOR;
+</script>
+
+<script>
+/* =========================================================
+   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + FÓRMULAS + GUÍA
+========================================================= */
+function instalarNucleosIAH() {
+  if (document.getElementById("IAH_MATERIA_ENGINE")) return;
+
+  const style = document.createElement("style");
+  style.textContent = `
+  #IAH_MATERIA_ENGINE {
+    background:linear-gradient(145deg,#101c32,#080b18);
+    border:1px solid #3b6580;
+    border-radius:20px;
+    padding:16px;
+    margin:16px 0;
+    color:#e8faff;
+    font-family:system-ui,-apple-system,Arial,sans-serif;
+  }
+  #IAH_MATERIA_ENGINE h2 { text-align:center; color:#54f1e2; margin-top:0; }
+  #IAH_MATERIA_ENGINE canvas {
+    display:block; width:100%; height:360px;
+    background:#050b17; border:1px solid #24516a; border-radius:14px;
+  }
+  #IAH_MATERIA_ENGINE button {
+    background:#123d50; border:1px solid #54f1e2; border-radius:9px;
+    color:white; padding:10px 12px; margin:4px; cursor:pointer; font-weight:650;
+  }
+  #IAH_MATERIA_ENGINE button:active { background:#087c83; }
+  #IAH_MATERIA_ENGINE .controls { display:flex; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+  #IAH_MATERIA_ENGINE .music-toolbar {
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+    background:#091324; border:1px solid #274a66; border-radius:12px;
+    padding:10px 12px; margin-top:12px; font-size:12px;
+  }
+  #IAH_MATERIA_ENGINE .music-toolbar select {
+    width:auto; min-width:185px; padding:7px 10px; font-size:12px;
+  }
+  #IAH_MATERIA_ENGINE .wave-toggles {
+    display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;
+  }
+  #IAH_MATERIA_ENGINE .wave-pill {
+    display:inline-flex; align-items:center; gap:5px;
+    background:#091324; border:1px solid #2a4763; border-radius:99px;
+    padding:4px 9px; font-size:11px; color:#dce9ff;
+  }
+  #IAH_MATERIA_ENGINE .wave-pill.off { opacity:0.42; }
+  #IAH_MATERIA_ENGINE .wave-pill.solo { border-color:#ffd36a; box-shadow:0 0 8px rgba(255,211,106,.25); }
+  #IAH_MATERIA_ENGINE .wave-pill input { width:auto; margin:0; accent-color:#54f1e2; }
+  #IAH_MATERIA_ENGINE .wave-pill .solo-btn {
+    padding:2px 6px; margin:0; font-size:10px; border-radius:6px;
+    background:#182d44; border-color:#497396;
+  }
+  #IAH_MATERIA_ENGINE .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  #IAH_MATERIA_ENGINE .metric { background:#14253b; padding:11px; border-radius:9px; font-size:12px; }
+  #IAH_MATERIA_ENGINE .metric strong { display:block; color:#54f1e2; font-size:17px; margin-top:5px; }
+  #IAH_MATERIA_ENGINE .status { color:#54f1e2; text-align:center; padding:10px; font-size:13px; }
+  #IAH_MATERIA_ENGINE .translator-box {
+    background:#07101f; border:1px solid #274a66; border-left:3px solid #ffd36a;
+    border-radius:10px; padding:11px 12px; margin-top:10px; font-size:12px;
+    color:#dce9ff; white-space:pre-wrap; overflow-wrap:anywhere;
+  }
+  #IAH_MATERIA_ENGINE .formulas-panel {
+    background:#081222; border:1px solid #2a4c6b; border-left:3px solid #77e6a5;
+    border-radius:12px; padding:12px; margin-top:12px;
+  }
+  #IAH_MATERIA_ENGINE .formulas-head {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    margin-bottom:8px;
+  }
+  #IAH_MATERIA_ENGINE .formulas-head strong { color:#77e6a5; font-size:13px; }
+  #IAH_MATERIA_ENGINE .formulas-strip {
+    display:flex; flex-wrap:wrap; gap:7px;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip {
+    background:#102238; border:1px solid #355d7d; border-radius:10px;
+    padding:6px 10px; font-size:12px; color:#eef5ff;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip.res {
+    border-color:#ffd36a; background:#1b2636;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip b { color:#ffd36a; font-size:13.5px; }
+  #IAH_MATERIA_ENGINE .formula-chip span { color:#9bacc7; font-size:11px; margin-left:4px; }
+  #IAH_MATERIA_ENGINE input { width:100%; accent-color:#54f1e2; }
+  `;
+  document.head.appendChild(style);
+
+  const panel = document.createElement("section");
+  panel.id = "IAH_MATERIA_ENGINE";
+  panel.innerHTML = `
+    <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Fórmulas químicas por armonía en ondas</p>
+    <canvas id="iahMatterCanvas"></canvas>
+    <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
+    <div class="controls">
+      <button id="iahMatterStart" type="button">ACTIVAR MATERIA</button>
+      <button id="iahMatterPause" type="button">PAUSAR</button>
+      <button id="iahMatterReset" type="button">REINICIAR</button>
+      <button id="iahMatterExplore" type="button">ABRIR NÚCLEO ILÓGICO</button>
+      <button id="iahInjectWave" type="button">🌊 PULSO ELECTROMAGNÉTICO</button>
+      <button id="iahPlaySeq" type="button">🎼 SECUENCIA</button>
+      <button id="iahClearSeq" type="button">🧹 LIMPIAR SEC.</button>
+      <button id="iahTranslateBtn" type="button">🔬 TRADUCIR ENERGÍA</button>
+    </div>
+    <div class="music-toolbar">
+      <label class="check" style="margin:0">
+        <input id="iahWaveMusicToggle" type="checkbox" checked> 🎵 Escala sonora al tocar 7 ondas
+      </label>
+      <div>
+        <label for="iahScaleSelect" style="color:#9bacc7;margin-right:6px">Escala:</label>
+        <select id="iahScaleSelect">
+          <option value="periodic" selected>Periódica Iónica</option>
+          <option value="pentatonic">Pentatónica Mayor</option>
+          <option value="dorian">Dórica Armónica</option>
+          <option value="minor">Menor Armónica</option>
+          <option value="lydian">Lidia Brillante</option>
+        </select>
+      </div>
+    </div>
+    <div class="wave-toggles" id="iahWaveToggles"></div>
+    <div style="margin-top:14px">
+      <label for="iahFreq">Frecuencia de onda: <span id="iahFreqValue">2.0</span></label>
+      <input id="iahFreq" type="range" min="0.2" max="8" step="0.1" value="2">
+      <label for="iahForce" style="display:block;margin-top:8px">Intensidad electromagnética: <span id="iahForceValue">1.0</span></label>
+      <input id="iahForce" type="range" min="0.1" max="3" step="0.1" value="1">
+    </div>
+    <div class="metrics">
+      <div class="metric">IONES / ELEMENTOS<strong id="iahParticles">0</strong></div>
+      <div class="metric">PULSOS / SECUENCIA<strong id="iahNotesCount">0 / 0</strong></div>
+      <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
+      <div class="metric">FÓRMULAS / ARMONÍA<strong id="iahActive">0</strong></div>
+    </div>
+    <div class="formulas-panel">
+      <div class="formulas-head">
+        <strong>🧪 Fórmulas químicas formadas por armonía en las ondas (<span id="iahFormulaCount">0</span>)</strong>
+        <div>
+          <button id="iahSendNomenclatureGuide" type="button" style="padding:5px 9px;font-size:11px;margin:0 4px 0 0;background:#14585c;border-color:#54f1e2">🧪 GUÍA NOMENCLATURA</button>
+          <button id="iahClearFormulas" type="button" style="padding:5px 9px;font-size:11px;margin:0">Limpiar fórmulas</button>
+        </div>
+      </div>
+      <div class="formulas-strip" id="iahFormulasList">
+        <span class="small">Toca una onda con los iones para formar compuestos según la armonía sonora.</span>
+      </div>
+    </div>
+    <div class="translator-box" id="iahTranslatorBox">MATERIA_DATO listo · Pulsa "TRADUCIR ENERGÍA" para calcular E, λ y masa equivalente desde la frecuencia activa.</div>
+    <div class="status" id="iahHypothesis">Sin hipótesis exploradas</div>
+  `;
+
+  const footerEl = document.querySelector("footer");
+  const target = document.getElementById("IAH_THOUGHT_ENGINE") || document.body;
+  if (footerEl && footerEl.parentNode === target) {
+    target.insertBefore(panel, footerEl);
+  } else {
+    target.appendChild(panel);
   }
 
-  window.IAH_MINIUNIVERSO = {
-    step: stepSelfSustainingUniverse,
-    getSnapshot: () => ({
-      active: miniUniverse.active,
-      cycles: miniUniverse.cycles,
-      sustainability: miniUniverse.sustainability,
-      activeBrainsCount: [...miniUniverse.ionBrains.values()].filter(b => b.activation >= 0.55).length,
-      complexNuclei: miniUniverse.complexNuclei
+  const q = id => panel.querySelector("#" + id);
+  const canvas = q("iahMatterCanvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const CORE_NAMES = [
+    "PERCEPCIÓN", "RAZONAMIENTO", "NÚCLEO ILÓGICO", "CAMPO DE ONDAS",
+    "MATERIA", "TRANSFORMACIÓN", "VERIFICACIÓN", "COORDINACIÓN"
+  ];
+
+  const SHAPES = [
+    { key: "circle",   label: "Círculo" },
+    { key: "triangle", label: "Triángulo" },
+    { key: "square",   label: "Cuadrado" },
+    { key: "pentagon", label: "Pentágono" },
+    { key: "hexagon",  label: "Hexágono" },
+    { key: "star4",    label: "Estrella-4" }
+  ];
+
+  const ELEMENTS_118 = [
+    { z: 1,   symbol: "H",  name: "Hidrógeno",     charge: 1 },
+    { z: 2,   symbol: "He", name: "Helio",         charge: 0 },
+    { z: 3,   symbol: "Li", name: "Litio",         charge: 1 },
+    { z: 4,   symbol: "Be", name: "Berilio",       charge: 2 },
+    { z: 5,   symbol: "B",  name: "Boro",          charge: 3 },
+    { z: 6,   symbol: "C",  name: "Carbono",       charge: 0 },
+    { z: 7,   symbol: "N",  name: "Nitrógeno",     charge: -3 },
+    { z: 8,   symbol: "O",  name: "Oxígeno",       charge: -2 },
+    { z: 9,   symbol: "F",  name: "Flúor",         charge: -1 },
+    { z: 10,  symbol: "Ne", name: "Neón",          charge: 0 },
+    { z: 11,  symbol: "Na", name: "Sodio",         charge: 1 },
+    { z: 12,  symbol: "Mg", name: "Magnesio",      charge: 2 },
+    { z: 13,  symbol: "Al", name: "Aluminio",      charge: 3 },
+    { z: 14,  symbol: "Si", name: "Silicio",       charge: 0 },
+    { z: 15,  symbol: "P",  name: "Fósforo",       charge: -3 },
+    { z: 16,  symbol: "S",  name: "Azufre",        charge: -2 },
+    { z: 17,  symbol: "Cl", name: "Cloro",         charge: -1 },
+    { z: 18,  symbol: "Ar", name: "Argón",         charge: 0 },
+    { z: 19,  symbol: "K",  name: "Potasio",       charge: 1 },
+    { z: 20,  symbol: "Ca", name: "Calcio",        charge: 2 },
+    { z: 21,  symbol: "Sc", name: "Escandio",      charge: 3 },
+    { z: 22,  symbol: "Ti", name: "Titanio",       charge: 3 },
+    { z: 23,  symbol: "V",  name: "Vanadio",       charge: 3 },
+    { z: 24,  symbol: "Cr", name: "Cromo",         charge: 3 },
+    { z: 25,  symbol: "Mn", name: "Manganeso",     charge: 2 },
+    { z: 26,  symbol: "Fe", name: "Hierro",        charge: 3 },
+    { z: 27,  symbol: "Co", name: "Cobalto",       charge: 2 },
+    { z: 28,  symbol: "Ni", name: "Níquel",        charge: 2 },
+    { z: 29,  symbol: "Cu", name: "Cobre",         charge: 2 },
+    { z: 30,  symbol: "Zn", name: "Zinc",          charge: 2 },
+    { z: 31,  symbol: "Ga", name: "Galio",         charge: 3 },
+    { z: 32,  symbol: "Ge", name: "Germanio",      charge: 0 },
+    { z: 33,  symbol: "As", name: "Arsénico",      charge: -3 },
+    { z: 34,  symbol: "Se", name: "Selenio",       charge: -2 },
+    { z: 35,  symbol: "Br", name: "Bromo",         charge: -1 },
+    { z: 36,  symbol: "Kr", name: "Kriptón",       charge: 0 },
+    { z: 37,  symbol: "Rb", name: "Rubidio",       charge: 1 },
+    { z: 38,  symbol: "Sr", name: "Estroncio",     charge: 2 },
+    { z: 39,  symbol: "Y",  name: "Itrio",         charge: 3 },
+    { z: 40,  symbol: "Zr", name: "Circonio",      charge: 2 },
+    { z: 41,  symbol: "Nb", name: "Niobio",        charge: 3 },
+    { z: 42,  symbol: "Mo", name: "Molibdeno",     charge: 2 },
+    { z: 43,  symbol: "Tc", name: "Tecnecio",      charge: 2 },
+    { z: 44,  symbol: "Ru", name: "Rutenio",       charge: 3 },
+    { z: 45,  symbol: "Rh", name: "Rodio",         charge: 3 },
+    { z: 46,  symbol: "Pd", name: "Paladio",       charge: 2 },
+    { z: 47,  symbol: "Ag", name: "Plata",         charge: 1 },
+    { z: 48,  symbol: "Cd", name: "Cadmio",        charge: 2 },
+    { z: 49,  symbol: "In", name: "Indio",         charge: 3 },
+    { z: 50,  symbol: "Sn", name: "Estaño",        charge: 2 },
+    { z: 51,  symbol: "Sb", name: "Antimonio",     charge: 3 },
+    { z: 52,  symbol: "Te", name: "Telurio",       charge: -2 },
+    { z: 53,  symbol: "I",  name: "Yodo",          charge: -1 },
+    { z: 54,  symbol: "Xe", name: "Xenón",         charge: 0 },
+    { z: 55,  symbol: "Cs", name: "Cesio",         charge: 1 },
+    { z: 56,  symbol: "Ba", name: "Bario",         charge: 2 },
+    { z: 57,  symbol: "La", name: "Lantano",       charge: 3 },
+    { z: 58,  symbol: "Ce", name: "Cerio",         charge: 3 },
+    { z: 59,  symbol: "Pr", name: "Praseodimio",   charge: 3 },
+    { z: 60,  symbol: "Nd", name: "Neodimio",      charge: 3 },
+    { z: 61,  symbol: "Pm", name: "Prometio",      charge: 3 },
+    { z: 62,  symbol: "Sm", name: "Samario",       charge: 3 },
+    { z: 63,  symbol: "Eu", name: "Europio",       charge: 3 },
+    { z: 64,  symbol: "Gd", name: "Gadolinio",     charge: 3 },
+    { z: 65,  symbol: "Tb", name: "Terbio",        charge: 3 },
+    { z: 66,  symbol: "Dy", name: "Disprosio",     charge: 3 },
+    { z: 67,  symbol: "Ho", name: "Holmio",        charge: 3 },
+    { z: 68,  symbol: "Er", name: "Erbio",         charge: 3 },
+    { z: 69,  symbol: "Tm", name: "Tulio",         charge: 3 },
+    { z: 70,  symbol: "Yb", name: "Iterbio",       charge: 2 },
+    { z: 71,  symbol: "Lu", name: "Lutecio",       charge: 3 },
+    { z: 72,  symbol: "Hf", name: "Hafnio",        charge: 2 },
+    { z: 73,  symbol: "Ta", name: "Tántalo",       charge: 3 },
+    { z: 74,  symbol: "W",  name: "Wolframio",     charge: 2 },
+    { z: 75,  symbol: "Re", name: "Renio",         charge: 2 },
+    { z: 76,  symbol: "Os", name: "Osmio",         charge: 3 },
+    { z: 77,  symbol: "Ir", name: "Iridio",        charge: 3 },
+    { z: 78,  symbol: "Pt", name: "Platino",       charge: 2 },
+    { z: 79,  symbol: "Au", name: "Oro",           charge: 3 },
+    { z: 80,  symbol: "Hg", name: "Mercurio",      charge: 2 },
+    { z: 81,  symbol: "Tl", name: "Talio",         charge: 1 },
+    { z: 82,  symbol: "Pb", name: "Plomo",         charge: 2 },
+    { z: 83,  symbol: "Bi", name: "Bismuto",       charge: 3 },
+    { z: 84,  symbol: "Po", name: "Polonio",       charge: -2 },
+    { z: 85,  symbol: "At", name: "Astato",        charge: -1 },
+    { z: 86,  symbol: "Rn", name: "Radón",         charge: 0 },
+    { z: 87,  symbol: "Fr", name: "Francio",       charge: 1 },
+    { z: 88,  symbol: "Ra", name: "Radio",         charge: 2 },
+    { z: 89,  symbol: "Ac", name: "Actinio",       charge: 3 },
+    { z: 90,  symbol: "Th", name: "Torio",         charge: 2 },
+    { z: 91,  symbol: "Pa", name: "Protactinio",   charge: 3 },
+    { z: 92,  symbol: "U",  name: "Uranio",        charge: 3 },
+    { z: 93,  symbol: "Np", name: "Neptunio",      charge: 3 },
+    { z: 94,  symbol: "Pu", name: "Plutonio",      charge: 3 },
+    { z: 95,  symbol: "Am", name: "Americio",      charge: 3 },
+    { z: 96,  symbol: "Cm", name: "Curio",         charge: 3 },
+    { z: 97,  symbol: "Bk", name: "Berkelio",      charge: 3 },
+    { z: 98,  symbol: "Cf", name: "Californio",    charge: 3 },
+    { z: 99,  symbol: "Es", name: "Einstenio",     charge: 3 },
+    { z: 100, symbol: "Fm", name: "Fermio",        charge: 3 },
+    { z: 101, symbol: "Md", name: "Mendelevio",    charge: 2 },
+    { z: 102, symbol: "No", name: "Nobelio",       charge: 2 },
+    { z: 103, symbol: "Lr", name: "Lawrencio",     charge: 3 },
+    { z: 104, symbol: "Rf", name: "Rutherfordio",  charge: 2 },
+    { z: 105, symbol: "Db", name: "Dubnio",        charge: 3 },
+    { z: 106, symbol: "Sg", name: "Seaborgio",     charge: 2 },
+    { z: 107, symbol: "Bh", name: "Bohrio",        charge: 2 },
+    { z: 108, symbol: "Hs", name: "Hasio",         charge: 3 },
+    { z: 109, symbol: "Mt", name: "Meitnerio",     charge: 1 },
+    { z: 110, symbol: "Ds", name: "Darmstatio",    charge: 2 },
+    { z: 111, symbol: "Rg", name: "Roentgenio",    charge: 1 },
+    { z: 112, symbol: "Cn", name: "Copernicio",    charge: 2 },
+    { z: 113, symbol: "Nh", name: "Nihonio",       charge: 1 },
+    { z: 114, symbol: "Fl", name: "Flerovio",      charge: 0 },
+    { z: 115, symbol: "Mc", name: "Moscovio",      charge: 1 },
+    { z: 116, symbol: "Lv", name: "Livermorio",    charge: -2 },
+    { z: 117, symbol: "Ts", name: "Teneso",        charge: -1 },
+    { z: 118, symbol: "Og", name: "Oganesón",      charge: 0 }
+  ];
+
+  const SUPERSCRIPTS = { 3: "³⁺", 2: "²⁺", 1: "⁺", 0: "", "-1": "⁻", "-2": "²⁻", "-3": "³⁻" };
+  const SUBSCRIPTS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+
+  function toSubscript(num){
+    if (num <= 1) return "";
+    return String(num).split("").map(d => SUBSCRIPTS[Number(d)] || d).join("");
+  }
+
+  function gcd(a, b){
+    let x = Math.abs(a), y = Math.abs(b);
+    while (y){ const t = y; y = x % y; x = t; }
+    return x || 1;
+  }
+
+  function formatIonFormula(el, charge){
+    if (!charge) return el.symbol;
+    return `${el.symbol}${SUPERSCRIPTS[String(charge)] || ""}`;
+  }
+
+  const WAVE_LAYERS = [
+    { id: 0, chargeRef: 3,  emType: "polar",       name: "W1·Polar",       enabled: true, freqMult: 1.0,  ampMult: 0.85, speedMult: 1.0,   yRatio: 0.14, color: "rgba(84,241,226,0.62)" },
+    { id: 1, chargeRef: 2,  emType: "dipolar",     name: "W2·Dipolar",     enabled: true, freqMult: 1.35, ampMult: 0.76, speedMult: -1.15, yRatio: 0.26, color: "rgba(72,209,204,0.58)" },
+    { id: 2, chargeRef: 1,  emType: "lorentz",     name: "W3·Lorentz",     enabled: true, freqMult: 1.7,  ampMult: 0.68, speedMult: 1.3,   yRatio: 0.38, color: "rgba(119,230,165,0.58)" },
+    { id: 3, chargeRef: 0,  emType: "estacionario",name: "W4·Estacionario",enabled: true, freqMult: 2.05, ampMult: 0.60, speedMult: -1.45, yRatio: 0.50, color: "rgba(255,211,106,0.58)" },
+    { id: 4, chargeRef: -1, emType: "espiral",     name: "W5·Espiral",     enabled: true, freqMult: 2.4,  ampMult: 0.56, speedMult: 1.6,   yRatio: 0.62, color: "rgba(201,168,255,0.58)" },
+    { id: 5, chargeRef: -2, emType: "cuadrupolar", name: "W6·Cuadrupolar", enabled: true, freqMult: 2.75, ampMult: 0.50, speedMult: -1.75, yRatio: 0.74, color: "rgba(185,154,255,0.60)" },
+    { id: 6, chargeRef: -3, emType: "solenoidal",  name: "W7·Solenoidal",  enabled: true, freqMult: 3.1,  ampMult: 0.45, speedMult: 1.9,   yRatio: 0.86, color: "rgba(255,133,133,0.60)" }
+  ];
+
+  const mState = {
+    running: false, frame: 0, particles: [], ripples: [], floatingFormulas: [],
+    formulasHistory: [],
+    soloWaveId: null,
+    frequency: 2, interaction: 1, amplitude: 0.85, coupling: 0.8,
+    hypothesis: 0, activeCores: 0, notesPlayed: 0, lastSummary: "—",
+    lastDato: null,
+    lastTime: 0, width: 0, height: 0
+  };
+
+  function renderFormulasPanel(){
+    const listEl = q("iahFormulasList");
+    const countEl = q("iahFormulaCount");
+    if (!listEl || !countEl) return;
+    countEl.textContent = String(mState.formulasHistory.length);
+    listEl.replaceChildren();
+
+    if (!mState.formulasHistory.length){
+      const empty = document.createElement("span");
+      empty.className = "small";
+      empty.textContent = "Toca una onda con los iones para formar compuestos según la armonía sonora.";
+      listEl.append(empty);
+      return;
+    }
+
+    mState.formulasHistory.slice(0, 14).forEach(item => {
+      const chip = document.createElement("div");
+      chip.className = "formula-chip" + (item.resonant ? " res" : "");
+      const fBold = document.createElement("b");
+      fBold.textContent = item.formula;
+      const meta = document.createElement("span");
+      meta.textContent = `· ${item.noteName} (${item.freq}Hz) · ${item.waveShort}${item.resonant ? " ★" : ""}`;
+      chip.append(fBold, meta);
+      listEl.append(chip);
+    });
+  }
+
+  function clearFormulas(){
+    mState.formulasHistory = [];
+    mState.floatingFormulas = [];
+    renderFormulasPanel();
+    q("iahMatterStatus").textContent = "Registro de fórmulas químicas limpiado";
+  }
+
+  function sendNomenclatureGuideToStudio(){
+    const uniqueFormulas = [...new Set(mState.formulasHistory.map(f => f.formula))].slice(0, 8);
+    const listText = uniqueFormulas.length
+      ? uniqueFormulas.join(", ")
+      : "NaCl, H₂O, Fe₂O₃, CO₂";
+
+    const catEl = document.getElementById("category");
+    const goalEl = document.getElementById("goal");
+    if (catEl) catEl.value = "study";
+    if (goalEl){
+      goalEl.value =
+        `Nomenclatura química (IUPAC sistemática y Stock) para las fórmulas armónicas: ${listText} — ` +
+        `identificar elementos, subíndices, estados de oxidación y reglas de nombrado.`;
+    }
+
+    const tabBtn = document.querySelector('nav.tabs button[data-view="studio"]');
+    if (tabBtn) tabBtn.click();
+
+    if (typeof window.runProductiveCycle === "function"){
+      window.runProductiveCycle(true, `Guía de nomenclatura sobre: ${listText}`);
+    }
+    if (typeof window.setStatus === "function"){
+      window.setStatus(`Guía de nomenclatura generada con: ${listText}`);
+    }
+  }
+
+  function pickPartnerIon(ionA, layer, noteFreq){
+    const candidates = mState.particles.filter(b => b.id !== ionA.id);
+    if (!candidates.length) return ELEMENTS_118[7];
+
+    let best = candidates[0];
+    let bestScore = Infinity;
+
+    for (const b of candidates){
+      const dist = Math.hypot(b.x - ionA.x, b.y - ionA.y);
+      const oppositeBonus = (ionA.charge !== 0 && b.charge !== 0 && Math.sign(ionA.charge) !== Math.sign(b.charge)) ? -95 : 0;
+      const harmonicMatch = Math.abs(((b.atomicNumber + layer.id + Math.round(noteFreq)) % 7) - 3) * 14;
+      const score = dist + oppositeBonus + harmonicMatch;
+      if (score < bestScore){
+        bestScore = score;
+        best = b;
+      }
+    }
+
+    if (bestScore > 260){
+      const harmonicIdx = (ionA.atomicNumber * 7 + layer.id * 11 + Math.round(noteFreq)) % ELEMENTS_118.length;
+      return ELEMENTS_118[harmonicIdx];
+    }
+    return best;
+  }
+
+  function synthesizeChemicalFormula(ionA, partner, layer, noteInfo, resonant){
+    let el1 = { symbol: ionA.symbol, charge: ionA.charge };
+    let el2 = { symbol: partner.symbol, charge: partner.charge };
+
+    if (el1.charge < 0 && el2.charge > 0){
+      const tmp = el1; el1 = el2; el2 = tmp;
+    }
+
+    const q1 = Math.abs(el1.charge);
+    const q2 = Math.abs(el2.charge);
+    const freqMod = Math.max(1, Math.min(4, 1 + (Math.round(noteInfo.freq) % 4)));
+
+    let sub1 = 1;
+    let sub2 = 1;
+
+    if (el1.charge > 0 && el2.charge < 0){
+      const div = gcd(q1, q2);
+      sub1 = Math.max(1, Math.min(6, q2 / div));
+      sub2 = Math.max(1, Math.min(6, q1 / div));
+      if (resonant && (sub1 + sub2) <= 4 && freqMod === 2){
+        sub1 = Math.min(6, sub1 * 2);
+        sub2 = Math.min(6, sub2 * 2);
+      }
+    } else if (el1.symbol === el2.symbol){
+      sub1 = Math.max(2, Math.min(4, 1 + (layer.id % 3)));
+      sub2 = 0;
+    } else {
+      const stepByWave = 1 + (layer.id % 3);
+      sub1 = Math.max(1, Math.min(4, (q1 || 1)));
+      sub2 = Math.max(1, Math.min(5, stepByWave + (q2 ? 0 : 1)));
+    }
+
+    const formula = sub2 > 0
+      ? `${el1.symbol}${toSubscript(sub1)}${el2.symbol}${toSubscript(sub2)}`
+      : `${el1.symbol}${toSubscript(sub1)}`;
+
+    return {
+      formula,
+      pairLabel: `${el1.symbol} + ${el2.symbol}`,
+      noteName: noteInfo.noteName,
+      freq: noteInfo.freq,
+      waveShort: layer.name.split("·")[1] || layer.name,
+      resonant
+    };
+  }
+
+  function registerHarmonicFormula(ionA, partner, layer, noteInfo, resonant){
+    const created = synthesizeChemicalFormula(ionA, partner, layer, noteInfo, resonant);
+    mState.formulasHistory.unshift(created);
+    if (mState.formulasHistory.length > 60){
+      mState.formulasHistory.pop();
+    }
+
+    mState.floatingFormulas.push({
+      text: created.formula,
+      sub: `${noteInfo.noteName} · ${created.waveShort}`,
+      x: Math.max(46, Math.min(mState.width - 46, ionA.x)),
+      y: Math.max(24, ionA.y - ionA.size - 8),
+      vy: -0.55,
+      alpha: 1.0,
+      color: resonant ? "#ffd36a" : "#77e6a5"
+    });
+    if (mState.floatingFormulas.length > 12){
+      mState.floatingFormulas.shift();
+    }
+
+    renderFormulasPanel();
+    return created;
+  }
+
+  function translateEnergyFromWave(customHz){
+    const hz = Number.isFinite(customHz) && customHz > 0
+      ? customHz
+      : mState.frequency * 1e14;
+    const dato = window.IAH_TRADUCTOR.procesar(hz);
+    mState.lastDato = dato;
+    const mag = dato.magnitudes;
+    q("iahTranslatorBox").textContent =
+      `TIPO: ${dato.tipo} · ORIGEN: ${dato.origen} · ESTADO: ${dato.estado} · MATERIALIZACIÓN FÍSICA: ${dato.materializacion_fisica}\n` +
+      `• Frecuencia (f): ${mag.frecuencia_Hz.toExponential(4)} Hz\n` +
+      `• Energía fotón (E = h·f): ${mag.energia_J.toExponential(6)} J\n` +
+      `• Longitud onda (λ = c/f): ${mag.longitud_onda_m.toExponential(6)} m\n` +
+      `• Masa equiv. (m = E/c²): ${mag.masa_equivalente_kg.toExponential(6)} kg`;
+    q("iahMatterStatus").textContent = `MATERIA_DATO calculado (${mag.energia_J.toExponential(3)} J)`;
+    return dato;
+  }
+
+  function updateNotesCounter(){
+    const seqLen = window.IAH_SONIDO?.getSequenceLength?.() || 0;
+    q("iahNotesCount").textContent = `${mState.notesPlayed} / ${seqLen}`;
+  }
+
+  function isWaveActive(layer){
+    if (!layer.enabled) return false;
+    if (mState.soloWaveId !== null) return layer.id === mState.soloWaveId;
+    return true;
+  }
+
+  function renderWaveToggles(){
+    const host = q("iahWaveToggles");
+    if (!host) return;
+    host.replaceChildren();
+
+    WAVE_LAYERS.forEach(layer => {
+      const active = isWaveActive(layer);
+      const pill = document.createElement("span");
+      pill.className = "wave-pill" + (!active ? " off" : "") + (mState.soloWaveId === layer.id ? " solo" : "");
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = layer.enabled;
+      cb.onchange = () => {
+        layer.enabled = cb.checked;
+        if (!layer.enabled && mState.soloWaveId === layer.id) mState.soloWaveId = null;
+        renderWaveToggles();
+        drawMatter(mState.frame);
+      };
+
+      const lbl = document.createElement("span");
+      lbl.textContent = layer.name;
+
+      const soloBtn = document.createElement("button");
+      soloBtn.type = "button";
+      soloBtn.className = "solo-btn";
+      soloBtn.textContent = mState.soloWaveId === layer.id ? "Todo" : "Solo";
+      soloBtn.onclick = () => {
+        mState.soloWaveId = mState.soloWaveId === layer.id ? null : layer.id;
+        layer.enabled = true;
+        renderWaveToggles();
+        drawMatter(mState.frame);
+      };
+
+      pill.append(cb, lbl, soloBtn);
+      host.append(pill);
+    });
+  }
+
+  function getChargePalette(qCharge){
+    if (qCharge >= 3)  return { stroke: "#54f1e2", fill: "rgba(84,241,226,0.28)" };
+    if (qCharge === 2) return { stroke: "#48d1cc", fill: "rgba(72,209,204,0.20)" };
+    if (qCharge === 1) return { stroke: "#77e6a5", fill: "rgba(119,230,165,0.16)" };
+    if (qCharge === 0) return { stroke: "#9bacc7", fill: "rgba(155,172,199,0.14)" };
+    if (qCharge === -1)return { stroke: "#c9a8ff", fill: "rgba(201,168,255,0.16)" };
+    if (qCharge === -2)return { stroke: "#b99aff", fill: "rgba(185,154,255,0.22)" };
+    return              { stroke: "#ff8585", fill: "rgba(255,133,133,0.26)" };
+  }
+
+  function computeEdgeLength(ion){
+    const r = ion.size;
+    switch (ion.shape){
+      case "circle":
+        return 2 * Math.PI * r;
+      case "triangle":
+        return 3 * (r * Math.sqrt(3));
+      case "square":
+        return 4 * (r * Math.SQRT2);
+      case "pentagon":
+        return 5 * (2 * r * Math.sin(Math.PI / 5));
+      case "hexagon":
+        return 6 * r;
+      case "star4": {
+        const inner = r * 0.45;
+        const side = Math.hypot(r - inner * Math.cos(Math.PI / 4), inner * Math.sin(Math.PI / 4));
+        return 8 * side;
+      }
+      default:
+        return 2 * Math.PI * r;
+    }
+  }
+
+  function traceIonShape(c, ion){
+    const r = ion.size;
+    const rot = ion.rotation;
+    c.beginPath();
+    if (ion.shape === "circle"){
+      c.arc(0, 0, r, 0, Math.PI * 2);
+      return;
+    }
+    if (ion.shape === "star4"){
+      const inner = r * 0.45;
+      for (let i = 0; i < 8; i++){
+        const rad = i % 2 === 0 ? r : inner;
+        const ang = rot + (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.closePath();
+      return;
+    }
+    const sidesMap = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+    const sides = sidesMap[ion.shape] || 4;
+    for (let i = 0; i < sides; i++){
+      const ang = rot + (i * Math.PI * 2) / sides;
+      const px = Math.cos(ang) * r;
+      const py = Math.sin(ang) * r;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+  }
+
+  function getWaveY(layer, x, time){
+    const baseY = mState.height * layer.yRatio;
+    const k = 0.022 * layer.freqMult;
+    const omega = time * mState.frequency * 0.002 * layer.speedMult + layer.id * 0.95;
+    const amp = 15 * mState.amplitude * layer.ampMult;
+
+    switch (layer.emType){
+      case "polar":
+        return baseY + Math.sin(x * k + omega) * amp;
+      case "dipolar":
+        return baseY + (Math.sin(x * k + omega) * 0.72 + Math.cos(x * k * 2 - omega) * 0.35) * amp;
+      case "lorentz":
+        return baseY + Math.sin(x * k + omega) * Math.cos(x * 0.009 - omega * 0.5) * amp * 1.15;
+      case "estacionario":
+        return baseY + Math.sin(x * k * 1.35) * Math.cos(omega * 1.2) * amp * 1.1;
+      case "espiral":
+        return baseY + (Math.sin(x * k + omega) + 0.32 * Math.sin(2 * x * k + 2 * omega)) * amp * 0.85;
+      case "cuadrupolar":
+        return baseY + Math.cos(x * k * 1.6 + omega) * Math.sin(x * 0.015 + omega * 0.7) * amp * 1.1;
+      case "solenoidal":
+        return baseY + Math.tanh(2.1 * Math.sin(x * k + omega)) * amp * 0.85;
+      default:
+        return baseY + Math.sin(x * k + omega) * amp;
+    }
+  }
+
+  function applyElectromagneticWaveForce(ion, layer, time){
+    if (!isWaveActive(layer)) return;
+    const wy = getWaveY(layer, ion.x, time);
+    const dy = wy - ion.y;
+    const bandHalf = mState.height * 0.095;
+    if (Math.abs(dy) > bandHalf) return;
+
+    const proximity = 1 - Math.abs(dy) / bandHalf;
+    const strength = proximity * mState.interaction * mState.amplitude * 0.045;
+    const qCharge = ion.charge;
+    const phase = time * mState.frequency * 0.002 * layer.speedMult + layer.id;
+
+    switch (layer.emType){
+      case "polar":
+        ion.fy += qCharge * Math.sin(phase) * strength * 0.85;
+        ion.fx += qCharge * 0.18 * strength;
+        break;
+      case "dipolar": {
+        const p1x = mState.width * (0.3 + 0.15 * Math.sin(phase));
+        const p2x = mState.width * (0.7 - 0.15 * Math.sin(phase));
+        const dx1 = p1x - ion.x, dy1 = wy - ion.y;
+        const dx2 = p2x - ion.x, dy2 = wy - ion.y;
+        const d1 = Math.hypot(dx1, dy1) + 12;
+        const d2 = Math.hypot(dx2, dy2) + 12;
+        ion.fx += (qCharge * dx1 / d1 - qCharge * dx2 / d2) * strength * 0.9;
+        ion.fy += (qCharge * dy1 / d1 - qCharge * dy2 / d2) * strength * 0.9;
+        break;
+      }
+      case "lorentz": {
+        const Bz = Math.cos(ion.x * 0.02 + phase) * 1.4;
+        ion.fx += qCharge * ion.vy * Bz * strength * 1.6;
+        ion.fy += -qCharge * ion.vx * Bz * strength * 1.6;
+        break;
+      }
+      case "estacionario": {
+        const nodeForce = Math.sin(ion.x * 0.022 * layer.freqMult * 1.35);
+        ion.fx += -nodeForce * strength * 0.75;
+        ion.fy += dy * strength * 0.35;
+        break;
+      }
+      case "espiral": {
+        const swirl = (qCharge === 0 ? 0.4 : qCharge) * strength * 0.7;
+        ion.fx += Math.cos(phase + ion.x * 0.02) * swirl;
+        ion.fy += dy * strength * 0.25 + Math.sin(phase + ion.x * 0.02) * swirl * 0.6;
+        break;
+      }
+      case "cuadrupolar": {
+        const cx = ion.x - mState.width * 0.5;
+        ion.fx += Math.sign(cx || 1) * qCharge * strength * 0.55;
+        ion.fy += -dy * qCharge * strength * 0.12;
+        break;
+      }
+      case "solenoidal": {
+        const pulse = Math.sin(phase * 1.8);
+        ion.fy += dy * (0.28 + 0.22 * pulse) * strength;
+        ion.fx += Math.cos(ion.x * 0.03 - phase) * (Math.abs(qCharge) + 0.5) * strength * 0.45;
+        break;
+      }
+    }
+  }
+
+  function createParticles() {
+    mState.particles = [];
+    mState.ripples = [];
+    mState.floatingFormulas = [];
+    const count = 35;
+    const startOffset = Math.floor(Math.random() * ELEMENTS_118.length);
+    const step = 3;
+
+    for (let i = 0; i < count; i++) {
+      const el = ELEMENTS_118[(startOffset + i * step) % ELEMENTS_118.length];
+      const shapeObj = SHAPES[i % SHAPES.length];
+      const charge = el.charge;
+      const size = 9 + (i % 3) * 2.2;
+      const ion = {
+        id: i,
+        shape: shapeObj.key,
+        shapeLabel: shapeObj.label,
+        charge,
+        symbol: el.symbol,
+        formula: formatIonFormula(el, charge),
+        atomicNumber: el.z,
+        elementName: el.name,
+        size,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        x: Math.random() * mState.width,
+        y: Math.random() * mState.height,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2,
+        mass: 0.72 + (el.z / 118) * 0.85 + Math.abs(charge) * 0.12,
+        phase: Math.random() * Math.PI * 2,
+        hitCooldown: 0,
+        edgeGlow: 0,
+        fx: 0, fy: 0
+      };
+      ion.edgeLength = computeEdgeLength(ion);
+      mState.particles.push(ion);
+    }
+    q("iahParticles").textContent = `${count} / ${ELEMENTS_118.length} elementos`;
+    updateNotesCounter();
+  }
+
+  function updateLabels() {
+    mState.frequency = Number(q("iahFreq").value);
+    mState.interaction = Number(q("iahForce").value);
+    mState.coupling = mState.interaction;
+    q("iahFreqValue").textContent = mState.frequency.toFixed(1);
+    q("iahForceValue").textContent = mState.interaction.toFixed(1);
+  }
+
+  function activateCore(index) {
+    mState.activeCores = index + 1;
+    const coreLabel = CORE_NAMES[index] || "NÚCLEO";
+    q("iahActive").textContent = `${mState.lastSummary} · ${coreLabel}`;
+    if (window.IAH_THOUGHT) window.IAH_THOUGHT.activate(index);
+  }
+
+  function openIllogicalCore() {
+    mState.hypothesis++;
+    const hypotheses = [
+      { name: "Acoplamiento Lorentz + Polar", frequency: 1.7, coupling: 1.4, amplitude: 0.95 },
+      { name: "Resonancia Dipolar-Cuadrupolar", frequency: 2.9, coupling: 1.9, amplitude: 0.85 },
+      { name: "Solenoide de 118 elementos", frequency: 4.4, coupling: 1.1, amplitude: 1.2 },
+      { name: "Vórtice Espiral + Estacionario", frequency: 5.8, coupling: 1.5, amplitude: 1.3 },
+      { name: "Equilibrio electromagnético", frequency: 1.1, coupling: 1.6, amplitude: 0.8 }
+    ];
+    const selected = hypotheses[Math.floor(Math.random() * hypotheses.length)];
+    mState.frequency = selected.frequency;
+    mState.coupling = selected.coupling;
+    mState.interaction = selected.coupling;
+    mState.amplitude = selected.amplitude;
+    q("iahFreq").value = mState.frequency;
+    q("iahForce").value = mState.coupling;
+    q("iahFreqValue").textContent = mState.frequency.toFixed(1);
+    q("iahForceValue").textContent = mState.interaction.toFixed(1);
+    q("iahHypothesis").textContent = "HIPÓTESIS " + mState.hypothesis + " · " + selected.name;
+    q("iahMatterStatus").textContent = "Núcleo ilógico modulando 118 elementos y 7 campos EM";
+    activateCore(2);
+    return selected;
+  }
+
+  function triggerWavePulse(){
+    mState.amplitude = Math.min(1.85, mState.amplitude + 0.35);
+    for (const ion of mState.particles){
+      ion.hitCooldown = 0;
+      ion.vx += (Math.random() - 0.5) * 1.8 * (1 + Math.abs(ion.charge) * 0.15);
+      ion.vy += (Math.random() - 0.5) * 2.2 * (1 + Math.abs(ion.charge) * 0.15);
+    }
+    q("iahMatterStatus").textContent = "Pulso electromagnético lanzado en los campos activos";
+    if (!mState.running) start();
+  }
+
+  function playRecordedSequence(){
+    const count = window.IAH_SONIDO?.playSequence((item, stepNum, total) => {
+      q("iahActive").textContent = `Sec ${stepNum}/${total}: ${item.noteName} (${item.freq}Hz) · ${item.ionLabel}`;
+      q("iahMatterStatus").textContent = `Reproduciendo secuencia ${stepNum}/${total} · ${item.waveLabel}`;
+    }) || 0;
+
+    if (!count){
+      q("iahMatterStatus").textContent = "Aún no hay notas en la secuencia · Activa materia o lanza un pulso";
+    }
+  }
+
+  function clearRecordedSequence(){
+    window.IAH_SONIDO?.clearSequence();
+    updateNotesCounter();
+    q("iahMatterStatus").textContent = "Secuencia musical limpiada";
+  }
+
+  function calculateForces(time) {
+    const p = mState.particles;
+    for (const a of p) {
+      a.fx = 0;
+      a.fy = 0;
+      a.rotation += a.rotSpeed * (1 + Math.abs(a.charge) * 0.12);
+      if (a.hitCooldown > 0) a.hitCooldown--;
+      if (a.edgeGlow > 0) a.edgeGlow = Math.max(0, a.edgeGlow - 0.045);
+
+      for (const layer of WAVE_LAYERS){
+        applyElectromagneticWaveForce(a, layer, time);
+      }
+
+      a.fx += (mState.width / 2 - a.x) * 0.00055;
+      a.fy += (mState.height / 2 - a.y) * 0.00055;
+    }
+
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        const a = p[i], b = p[j];
+        if (a.charge === 0 && b.charge === 0) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.sqrt(dx * dx + dy * dy + 0.01);
+        const qProduct = a.charge * b.charge;
+        let force = mState.interaction * mState.coupling * qProduct * (dist - 54) * 0.00028;
+        force = Math.max(-0.035, Math.min(0.035, force));
+        const fx = force * dx / dist, fy = force * dy / dist;
+        a.fx += fx; a.fy += fy;
+        b.fx -= fx; b.fy -= fy;
+      }
+    }
+  }
+
+  function detectWaveEdgeCollisions(time) {
+    const scaleKey = q("iahScaleSelect")?.value || "periodic";
+
+    for (const ion of mState.particles){
+      if (ion.hitCooldown > 0) continue;
+
+      for (const layer of WAVE_LAYERS){
+        if (!isWaveActive(layer)) continue;
+        const wy = getWaveY(layer, ion.x, time);
+        const distToEdge = Math.abs(ion.y - wy);
+        if (distToEdge <= ion.size + 4){
+          const resonant = layer.chargeRef === ion.charge;
+          ion.hitCooldown = 16;
+          ion.edgeGlow = resonant ? 1.25 : 0.9;
+          ion.vy += (ion.y < wy ? -0.38 : 0.38) * Math.min(1.8, mState.amplitude);
+
+          const res = window.IAH_SONIDO?.playEdgeLengthSound({
+            scaleKey,
+            perimeterPx: ion.edgeLength,
+            waveIndex: layer.id,
+            emType: layer.emType,
+            waveLabel: layer.name,
+            ionLabel: `Z${ion.atomicNumber}:${ion.formula}`,
+            charge: ion.charge,
+            atomicNumber: ion.atomicNumber,
+            resonant,
+            velocity: Math.hypot(ion.vx, ion.vy) + mState.frequency * 0.25,
+            recordSequence: true
+          });
+
+          if (res){
+            const partner = pickPartnerIon(ion, layer, res.freq);
+            const formed = registerHarmonicFormula(ion, partner, layer, res, resonant);
+
+            mState.notesPlayed++;
+            mState.lastSummary = `${formed.formula} · ${res.noteName}${resonant ? " ★" : ""}`;
+            updateNotesCounter();
+            q("iahActive").textContent = mState.lastSummary;
+            q("iahMatterStatus").textContent =
+              `Armonía ${res.noteName} (${res.freq}Hz) en ${layer.name} → Fórmula ${formed.formula} (${formed.pairLabel})`;
+            mState.ripples.push({
+              x: ion.x,
+              y: ion.y,
+              r: ion.size + 2,
+              maxR: ion.size + (resonant ? 26 : 19),
+              alpha: 0.85,
+              color: resonant ? "#ffd36a" : layer.color
+            });
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  function integrate() {
+    for (const a of mState.particles) {
+      a.vx = (a.vx + a.fx / a.mass) * 0.985;
+      a.vy = (a.vy + a.fy / a.mass) * 0.985;
+      a.x += a.vx;
+      a.y += a.vy;
+      if (a.x < a.size || a.x > mState.width - a.size) {
+        a.vx *= -0.85;
+        a.x = Math.max(a.size, Math.min(mState.width - a.size, a.x));
+      }
+      if (a.y < a.size || a.y > mState.height - a.size) {
+        a.vy *= -0.85;
+        a.y = Math.max(a.size, Math.min(mState.height - a.size, a.y));
+      }
+    }
+
+    for (let i = mState.floatingFormulas.length - 1; i >= 0; i--){
+      const ff = mState.floatingFormulas[i];
+      ff.y += ff.vy;
+      ff.alpha -= 0.012;
+      if (ff.alpha <= 0) mState.floatingFormulas.splice(i, 1);
+    }
+  }
+
+  function analyzeMatter() {
+    const p = mState.particles;
+    let kineticEnergy = 0, coherence = 0, pairs = 0;
+    for (const a of p) kineticEnergy += 0.5 * a.mass * (a.vx * a.vx + a.vy * a.vy);
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        if (Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) < 70) coherence++;
+        pairs++;
+      }
+    }
+    const percentage = pairs ? (coherence / pairs) * 100 : 0;
+    const valid = Number.isFinite(kineticEnergy) && Number.isFinite(percentage);
+    q("iahCoherence").textContent = valid ? percentage.toFixed(1) + "%" : "ERROR";
+    return { energy: kineticEnergy, coherence: percentage, valid };
+  }
+
+  function drawElectromagneticIndicators(layer){
+    const baseY = mState.height * layer.yRatio;
+    ctx.save();
+    ctx.strokeStyle = layer.color;
+    ctx.fillStyle = layer.color;
+    ctx.globalAlpha = 0.34;
+    ctx.lineWidth = 1;
+
+    if (layer.emType === "polar"){
+      for (let x = 40; x < mState.width; x += 75){
+        ctx.beginPath();
+        ctx.moveTo(x, baseY - 10);
+        ctx.lineTo(x, baseY + 10);
+        ctx.stroke();
+      }
+    } else if (layer.emType === "lorentz"){
+      for (let x = 55; x < mState.width; x += 90){
+        ctx.beginPath();
+        ctx.arc(x, baseY, 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (layer.emType === "cuadrupolar"){
+      for (let x = 60; x < mState.width; x += 95){
+        ctx.beginPath();
+        ctx.moveTo(x - 5, baseY - 5); ctx.lineTo(x + 5, baseY + 5);
+        ctx.moveTo(x + 5, baseY - 5); ctx.lineTo(x - 5, baseY + 5);
+        ctx.stroke();
+      }
+    }
+
+    ctx.globalAlpha = 0.72;
+    ctx.font = "600 9.5px system-ui,sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(layer.name, 8, baseY - 4);
+    ctx.restore();
+  }
+
+  function drawMatter(time) {
+    ctx.clearRect(0, 0, mState.width, mState.height);
+    ctx.fillStyle = "#050b17";
+    ctx.fillRect(0, 0, mState.width, mState.height);
+
+    const p = mState.particles;
+    for (let i = 0; i < p.length; i++) {
+      for (let j = i + 1; j < p.length; j++) {
+        const dist = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
+        if (dist < 70) {
+          ctx.beginPath();
+          ctx.moveTo(p[i].x, p[i].y);
+          ctx.lineTo(p[j].x, p[j].y);
+          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 70) * 0.28})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    for (const layer of WAVE_LAYERS){
+      if (!isWaveActive(layer)) continue;
+      drawElectromagneticIndicators(layer);
+      ctx.beginPath();
+      for (let x = 0; x <= mState.width; x += 4) {
+        const y = getWaveY(layer, x, time);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    for (let i = mState.ripples.length - 1; i >= 0; i--){
+      const rp = mState.ripples[i];
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      rp.r += 1.4;
+      rp.alpha -= 0.04;
+      if (rp.alpha <= 0 || rp.r > rp.maxR) mState.ripples.splice(i, 1);
+    }
+
+    for (const a of p) {
+      const palette = getChargePalette(a.charge);
+      const borderColor = a.edgeGlow > 0 ? "#ffd36a" : palette.stroke;
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      traceIonShape(ctx, a);
+      ctx.fillStyle = a.edgeGlow > 0 ? "rgba(255,211,106,0.28)" : palette.fill;
+      ctx.fill();
+      ctx.lineWidth = 1.5 + Math.abs(a.charge) * 0.25 + a.edgeGlow * 2.0;
+      ctx.strokeStyle = borderColor;
+      ctx.shadowBlur = 5 + Math.abs(a.charge) * 2 + a.edgeGlow * 12;
+      ctx.shadowColor = borderColor;
+      ctx.stroke();
+
+      ctx.fillStyle = "#eef5ff";
+      ctx.font = "bold 9.5px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(a.formula, 0, 0.5);
+      ctx.restore();
+    }
+
+    for (const ff of mState.floatingFormulas){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ff.alpha);
+      ctx.font = "bold 12px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = ff.color;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = ff.color;
+      ctx.fillText(ff.text, ff.x, ff.y);
+      ctx.shadowBlur = 0;
+      ctx.font = "9.5px system-ui,sans-serif";
+      ctx.fillStyle = "#dce9ff";
+      ctx.fillText(ff.sub, ff.x, ff.y + 12);
+      ctx.restore();
+    }
+  }
+
+  function loop(time) {
+    if (!mState.running) return;
+    const delta = mState.lastTime ? Math.min((time - mState.lastTime) / 16.67, 2) : 1;
+    mState.lastTime = time;
+    calculateForces(time);
+    const steps = Math.max(1, Math.ceil(delta));
+    for (let i = 0; i < steps; i++) integrate();
+    detectWaveEdgeCollisions(time);
+    drawMatter(time);
+    if (mState.frame % 8 === 0) {
+      const an = analyzeMatter();
+      if (an && an.valid && window.IAH_SONIDO) window.IAH_SONIDO.pulseByEnergy(an.energy);
+    }
+    mState.frame++;
+    requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (mState.running) return;
+    window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
+    mState.running = true;
+    mState.lastTime = 0;
+    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM formando fórmulas por armonía";
+    activateCore(4);
+    requestAnimationFrame(loop);
+  }
+
+  function pause() {
+    mState.running = false;
+    mState.lastTime = 0;
+    q("iahMatterStatus").textContent = "Simulación pausada";
+  }
+
+  function reset() {
+    pause();
+    mState.frame = 0;
+    mState.hypothesis = 0;
+    mState.notesPlayed = 0;
+    mState.formulasHistory = [];
+    mState.lastSummary = "—";
+    updateNotesCounter();
+    renderFormulasPanel();
+    createParticles();
+    drawMatter(0);
+    analyzeMatter();
+    q("iahHypothesis").textContent = "Sistema reiniciado con selección de los 118 elementos";
+    q("iahMatterStatus").textContent = "118 elementos y 7 campos EM reiniciados";
+    mState.activeCores = 0;
+    q("iahActive").textContent = "0";
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    mState.width = Math.max(1, rect.width);
+    mState.height = Math.max(1, rect.height);
+    canvas.width = Math.round(mState.width * ratio);
+    canvas.height = Math.round(mState.height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drawMatter(mState.frame);
+  }
+
+  q("iahMatterStart").onclick = start;
+  q("iahMatterPause").onclick = pause;
+  q("iahMatterReset").onclick = reset;
+  q("iahMatterExplore").onclick = () => { openIllogicalCore(); start(); };
+  q("iahInjectWave").onclick = triggerWavePulse;
+  q("iahPlaySeq").onclick = playRecordedSequence;
+  q("iahClearSeq").onclick = clearRecordedSequence;
+  q("iahTranslateBtn").onclick = () => translateEnergyFromWave();
+  q("iahSendNomenclatureGuide").onclick = sendNomenclatureGuideToStudio;
+  q("iahClearFormulas").onclick = clearFormulas;
+  q("iahFreq").oninput = updateLabels;
+  q("iahForce").oninput = updateLabels;
+  window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+
+  window.IAH_MATERIA = {
+    start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave, clearFormulas, sendNomenclatureGuideToStudio,
+    calculateForces, integrate, analyzeMatter, activateCore,
+    elements118: ELEMENTS_118,
+    getState: () => ({
+      running: mState.running,
+      particles: mState.particles.length,
+      totalElements: ELEMENTS_118.length,
+      waves: WAVE_LAYERS.length,
+      soloWaveId: mState.soloWaveId,
+      sequenceLength: window.IAH_SONIDO?.getSequenceLength?.() || 0,
+      formulasCount: mState.formulasHistory.length,
+      recentFormulas: mState.formulasHistory.slice(0, 10),
+      lastDato: mState.lastDato,
+      frequency: mState.frequency,
+      interaction: mState.interaction,
+      hypothesis: mState.hypothesis,
+      activeCores: mState.activeCores,
+      notesPlayed: mState.notesPlayed,
+      lastSummary: mState.lastSummary
     })
   };
 
-  if (document.readyState === "loading"){
-    document.addEventListener("DOMContentLoaded", attachUI, { once: true });
-  } else {
-    attachUI();
-  }
+  renderWaveToggles();
+  renderFormulasPanel();
+  resize();
+  createParticles();
+  drawMatter(0);
+  analyzeMatter();
+}
+
+instalarNucleosIAH();
+</script>
+
+<script>
+/* =====================================================
+   IAH ∞ EXTENSION HOST — núcleo modular instalable
+   API pública: window.IAH_EXTENSIONS
+===================================================== */
+(function(){
+ "use strict";
+ const STORE="IAH_EXTENSIONS_V1", CODE_STORE="IAH_EXTENSION_CODE_V1";
+ const $id=id=>document.getElementById(id);
+ const installed=new Map(), listeners=new Map(), panels=new Map();
+ const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(_){return fallback}};
+ const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(_){return false}};
+ function notify(message){const el=$id("status");if(el)el.textContent="IAH · "+message;const msg=$id("iahExtensionMessage");if(msg)msg.textContent=message;}
+ function emit(event,data){(listeners.get(event)||[]).forEach(fn=>{try{fn(data)}catch(e){console.error("IAH extension event",e)}})}
+ function on(event,fn){if(!listeners.has(event))listeners.set(event,new Set());listeners.get(event).add(fn);return()=>listeners.get(event)?.delete(fn)}
+ function addPanel(id,title){let host=$id("iahExtensionPanels");if(!host) return null;let old=$id("iah-panel-"+id);if(old)old.remove();let box=document.createElement("div");box.className="panel";box.id="iah-panel-"+id;let h=document.createElement("h2");h.textContent=title;let body=document.createElement("div");body.id="iah-panel-body-"+id;box.append(h,body);host.append(box);panels.set(id,box);return body}
+ function addButton(parent,label,fn){let b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);parent.append(b);return b}
+ const api={
+  version:"1.0.0", $: $id, notify, emit, on,
+  getGoal:()=>($id("goal")?.value||""),
+  setGoal:value=>{if($id("goal"))$id("goal").value=String(value??"");emit("goal:changed",String(value??""));},
+  addPanel, addButton,
+  storage:{get:(k,d=null)=>read("IAH_EXT_DATA_"+k,d),set:(k,v)=>write("IAH_EXT_DATA_"+k,v)},
+  run:fn=>{if(typeof fn==="function")return fn(api);throw new TypeError("La acción debe ser una función")}
+ };
+ const catalog=[
+  {id:"iah-notes",name:"Bloc de notas",version:"1.0.0",description:"Guarda notas rápidas dentro de IAH.",install(a){const body=a.addPanel(this.id,"📝 Bloc de notas");if(!body)return;const area=document.createElement("textarea");area.placeholder="Escribe una nota...";area.value=a.storage.get("notes","");area.addEventListener("input",()=>a.storage.set("notes",area.value));body.append(area);return()=>{};}},
+  {id:"iah-text-tools",name:"Laboratorio de texto",version:"1.0.0",description:"Cuenta palabras y caracteres del objetivo, y permite limpiarlo.",install(a){const body=a.addPanel(this.id,"🔬 Laboratorio de texto");if(!body)return;const out=document.createElement("p");out.className="small";const update=()=>{const t=a.getGoal();out.textContent=`${t.trim()?t.trim().split(/\s+/).length:0} palabras · ${t.length} caracteres`;};const btn=a.addButton(body,"ANALIZAR OBJETIVO",update);a.addButton(body,"LIMPIAR OBJETIVO",()=>{a.setGoal("");update()});body.append(out);update();const off=a.on("goal:changed",update);return off;}},
+  {id:"iah-quick-export",name:"Exportador rápido",version:"1.0.0",description:"Descarga el objetivo actual como archivo de texto.",install(a){const body=a.addPanel(this.id,"📤 Exportador rápido");if(!body)return;a.addButton(body,"DESCARGAR OBJETIVO .TXT",()=>{const blob=new Blob([a.getGoal()],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="IAH_objetivo.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);a.notify("Objetivo exportado.")});return()=>{};}}
+ ];
+ function saveState(){write(STORE,[...installed.keys()]);}
+ function render(){const cat=$id("iahExtensionCatalog"),list=$id("iahInstalledExtensions");if(!cat||!list)return;cat.replaceChildren();catalog.forEach(mod=>{const card=document.createElement("div");card.className="panel";const h=document.createElement("h3");h.textContent=mod.name;const p=document.createElement("p");p.className="small";p.textContent=mod.description;const state=installed.has(mod.id);const b=document.createElement("button");b.className=state?"danger":"primary";b.textContent=state?"DESINSTALAR":"INSTALAR MÓDULO";b.onclick=()=>state?uninstall(mod.id):install(mod);card.append(h,p,b);cat.append(card)});
+  const count=$id("iahExtCount"),available=$id("iahExtAvailable");if(count)count.textContent=installed.size;if(available)available.textContent=catalog.length;
+  list.replaceChildren();if(!installed.size){list.textContent="No hay extensiones instaladas.";return;}installed.forEach((entry,id)=>{const row=document.createElement("p");row.textContent=`${entry.name} · v${entry.version} · ACTIVA `;const b=document.createElement("button");b.className="danger";b.textContent="Quitar";b.onclick=()=>uninstall(id);row.append(b);list.append(row)});
+ }
+ function install(mod){try{if(!mod||!/^[-a-z0-9_.]{2,64}$/i.test(mod.id)||typeof mod.install!=="function")throw Error("Formato de extensión no válido.");if(installed.has(mod.id))throw Error("La extensión ya está instalada.");const dispose=mod.install(api);installed.set(mod.id,{name:mod.name||mod.id,version:mod.version||"1.0",dispose:typeof dispose==="function"?dispose:null});saveState();render();notify("Módulo instalado: "+(mod.name||mod.id));emit("extension:installed",{id:mod.id});return true}catch(e){notify("No se pudo instalar: "+e.message);return false}}
+ function uninstall(id){const entry=installed.get(id);if(!entry)return;try{entry.dispose?.()}catch(e){console.warn(e)}$id("iah-panel-"+id)?.remove();panels.delete(id);installed.delete(id);saveState();render();notify("Módulo desinstalado: "+id);emit("extension:removed",{id});}
+ async function installFile(){const file=$id("iahExtensionFile")?.files?.[0];if(!file){notify("Selecciona primero un archivo .js");return;}if(!file.name.toLowerCase().endsWith(".js")){notify("Solo se admiten archivos .js");return;}try{const source=await file.text();if(source.length>200000)throw Error("El archivo supera 200 KB.");const blob=new Blob([source],{type:"text/javascript"});const url=URL.createObjectURL(blob);try{const mod=await import(url);const extension=mod.default||mod.extension;if(!extension)throw Error("El archivo debe exportar un objeto por defecto: export default { id, name, version, install(api) {...} }");if(install(extension)){const saved=read(CODE_STORE,{});saved[extension.id]=source;write(CODE_STORE,saved)}}finally{URL.revokeObjectURL(url)}}catch(e){notify("Error de extensión: "+e.message)}}
+ function exportManifest(){const data={iahExtensionFormat:1,installed:[...installed].map(([id,v])=>({id,name:v.name,version:v.version}))};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="IAH_extensiones.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ async function restore(){const ids=read(STORE,[]),codes=read(CODE_STORE,{});for(const id of ids){const builtin=catalog.find(x=>x.id===id);if(builtin){install(builtin);continue;}if(codes[id]){try{const url=URL.createObjectURL(new Blob([codes[id]],{type:"text/javascript"}));try{const mod=await import(url);install(mod.default||mod.extension)}finally{URL.revokeObjectURL(url)}}catch(e){console.warn("No se pudo restaurar la extensión",id,e)}}}render();}
+ $id("iahInstallFileBtn")?.addEventListener("click",installFile);
+ document.querySelectorAll('nav.tabs button[data-view="extensions"]').forEach(b=>b.addEventListener("click",render));
+ window.IAH_EXTENSIONS={version:"1.0.0",api,install,uninstall,render,emit,on,exportManifest,catalog};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restore,{once:true});else restore();
 })();
 </script>
- 
+</body>
+</html>

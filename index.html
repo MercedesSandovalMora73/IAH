@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1323,7 +1323,7 @@ window.IAH_TRADUCTOR = IAH_TRADUCTOR;
 
 <script>
 /* =========================================================
-   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + SECUENCIA + TRADUCTOR
+   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + FÓRMULAS + GUÍA
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1382,6 +1382,27 @@ function instalarNucleosIAH() {
     border-radius:10px; padding:11px 12px; margin-top:10px; font-size:12px;
     color:#dce9ff; white-space:pre-wrap; overflow-wrap:anywhere;
   }
+  #IAH_MATERIA_ENGINE .formulas-panel {
+    background:#081222; border:1px solid #2a4c6b; border-left:3px solid #77e6a5;
+    border-radius:12px; padding:12px; margin-top:12px;
+  }
+  #IAH_MATERIA_ENGINE .formulas-head {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    margin-bottom:8px;
+  }
+  #IAH_MATERIA_ENGINE .formulas-head strong { color:#77e6a5; font-size:13px; }
+  #IAH_MATERIA_ENGINE .formulas-strip {
+    display:flex; flex-wrap:wrap; gap:7px;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip {
+    background:#102238; border:1px solid #355d7d; border-radius:10px;
+    padding:6px 10px; font-size:12px; color:#eef5ff;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip.res {
+    border-color:#ffd36a; background:#1b2636;
+  }
+  #IAH_MATERIA_ENGINE .formula-chip b { color:#ffd36a; font-size:13.5px; }
+  #IAH_MATERIA_ENGINE .formula-chip span { color:#9bacc7; font-size:11px; margin-left:4px; }
   #IAH_MATERIA_ENGINE input { width:100%; accent-color:#54f1e2; }
   `;
   document.head.appendChild(style);
@@ -1390,7 +1411,7 @@ function instalarNucleosIAH() {
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
     <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Secuencia sonora · Traductor Energía → Materia-Dato</p>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Fórmulas químicas por armonía en ondas</p>
     <canvas id="iahMatterCanvas"></canvas>
     <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
     <div class="controls">
@@ -1429,7 +1450,19 @@ function instalarNucleosIAH() {
       <div class="metric">IONES / ELEMENTOS<strong id="iahParticles">0</strong></div>
       <div class="metric">PULSOS / SECUENCIA<strong id="iahNotesCount">0 / 0</strong></div>
       <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
-      <div class="metric">CAMPO EM / ION / NOTA<strong id="iahActive">0</strong></div>
+      <div class="metric">FÓRMULAS / ARMONÍA<strong id="iahActive">0</strong></div>
+    </div>
+    <div class="formulas-panel">
+      <div class="formulas-head">
+        <strong>🧪 Fórmulas químicas formadas por armonía en las ondas (<span id="iahFormulaCount">0</span>)</strong>
+        <div>
+          <button id="iahSendNomenclatureGuide" type="button" style="padding:5px 9px;font-size:11px;margin:0 4px 0 0;background:#14585c;border-color:#54f1e2">🧪 GUÍA NOMENCLATURA</button>
+          <button id="iahClearFormulas" type="button" style="padding:5px 9px;font-size:11px;margin:0">Limpiar fórmulas</button>
+        </div>
+      </div>
+      <div class="formulas-strip" id="iahFormulasList">
+        <span class="small">Toca una onda con los iones para formar compuestos según la armonía sonora.</span>
+      </div>
     </div>
     <div class="translator-box" id="iahTranslatorBox">MATERIA_DATO listo · Pulsa "TRADUCIR ENERGÍA" para calcular E, λ y masa equivalente desde la frecuencia activa.</div>
     <div class="status" id="iahHypothesis">Sin hipótesis exploradas</div>
@@ -1584,6 +1617,18 @@ function instalarNucleosIAH() {
   ];
 
   const SUPERSCRIPTS = { 3: "³⁺", 2: "²⁺", 1: "⁺", 0: "", "-1": "⁻", "-2": "²⁻", "-3": "³⁻" };
+  const SUBSCRIPTS = ["₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"];
+
+  function toSubscript(num){
+    if (num <= 1) return "";
+    return String(num).split("").map(d => SUBSCRIPTS[Number(d)] || d).join("");
+  }
+
+  function gcd(a, b){
+    let x = Math.abs(a), y = Math.abs(b);
+    while (y){ const t = y; y = x % y; x = t; }
+    return x || 1;
+  }
 
   function formatIonFormula(el, charge){
     if (!charge) return el.symbol;
@@ -1601,13 +1646,169 @@ function instalarNucleosIAH() {
   ];
 
   const mState = {
-    running: false, frame: 0, particles: [], ripples: [],
+    running: false, frame: 0, particles: [], ripples: [], floatingFormulas: [],
+    formulasHistory: [],
     soloWaveId: null,
     frequency: 2, interaction: 1, amplitude: 0.85, coupling: 0.8,
     hypothesis: 0, activeCores: 0, notesPlayed: 0, lastSummary: "—",
     lastDato: null,
     lastTime: 0, width: 0, height: 0
   };
+
+  function renderFormulasPanel(){
+    const listEl = q("iahFormulasList");
+    const countEl = q("iahFormulaCount");
+    if (!listEl || !countEl) return;
+    countEl.textContent = String(mState.formulasHistory.length);
+    listEl.replaceChildren();
+
+    if (!mState.formulasHistory.length){
+      const empty = document.createElement("span");
+      empty.className = "small";
+      empty.textContent = "Toca una onda con los iones para formar compuestos según la armonía sonora.";
+      listEl.append(empty);
+      return;
+    }
+
+    mState.formulasHistory.slice(0, 14).forEach(item => {
+      const chip = document.createElement("div");
+      chip.className = "formula-chip" + (item.resonant ? " res" : "");
+      const fBold = document.createElement("b");
+      fBold.textContent = item.formula;
+      const meta = document.createElement("span");
+      meta.textContent = `· ${item.noteName} (${item.freq}Hz) · ${item.waveShort}${item.resonant ? " ★" : ""}`;
+      chip.append(fBold, meta);
+      listEl.append(chip);
+    });
+  }
+
+  function clearFormulas(){
+    mState.formulasHistory = [];
+    mState.floatingFormulas = [];
+    renderFormulasPanel();
+    q("iahMatterStatus").textContent = "Registro de fórmulas químicas limpiado";
+  }
+
+  function sendNomenclatureGuideToStudio(){
+    const uniqueFormulas = [...new Set(mState.formulasHistory.map(f => f.formula))].slice(0, 8);
+    const listText = uniqueFormulas.length
+      ? uniqueFormulas.join(", ")
+      : "NaCl, H₂O, Fe₂O₃, CO₂";
+
+    const catEl = document.getElementById("category");
+    const goalEl = document.getElementById("goal");
+    if (catEl) catEl.value = "study";
+    if (goalEl){
+      goalEl.value =
+        `Nomenclatura química (IUPAC sistemática y Stock) para las fórmulas armónicas: ${listText} — ` +
+        `identificar elementos, subíndices, estados de oxidación y reglas de nombrado.`;
+    }
+
+    const tabBtn = document.querySelector('nav.tabs button[data-view="studio"]');
+    if (tabBtn) tabBtn.click();
+
+    if (typeof window.runProductiveCycle === "function"){
+      window.runProductiveCycle(true, `Guía de nomenclatura sobre: ${listText}`);
+    }
+    if (typeof window.setStatus === "function"){
+      window.setStatus(`Guía de nomenclatura generada con: ${listText}`);
+    }
+  }
+
+  function pickPartnerIon(ionA, layer, noteFreq){
+    const candidates = mState.particles.filter(b => b.id !== ionA.id);
+    if (!candidates.length) return ELEMENTS_118[7];
+
+    let best = candidates[0];
+    let bestScore = Infinity;
+
+    for (const b of candidates){
+      const dist = Math.hypot(b.x - ionA.x, b.y - ionA.y);
+      const oppositeBonus = (ionA.charge !== 0 && b.charge !== 0 && Math.sign(ionA.charge) !== Math.sign(b.charge)) ? -95 : 0;
+      const harmonicMatch = Math.abs(((b.atomicNumber + layer.id + Math.round(noteFreq)) % 7) - 3) * 14;
+      const score = dist + oppositeBonus + harmonicMatch;
+      if (score < bestScore){
+        bestScore = score;
+        best = b;
+      }
+    }
+
+    if (bestScore > 260){
+      const harmonicIdx = (ionA.atomicNumber * 7 + layer.id * 11 + Math.round(noteFreq)) % ELEMENTS_118.length;
+      return ELEMENTS_118[harmonicIdx];
+    }
+    return best;
+  }
+
+  function synthesizeChemicalFormula(ionA, partner, layer, noteInfo, resonant){
+    let el1 = { symbol: ionA.symbol, charge: ionA.charge };
+    let el2 = { symbol: partner.symbol, charge: partner.charge };
+
+    if (el1.charge < 0 && el2.charge > 0){
+      const tmp = el1; el1 = el2; el2 = tmp;
+    }
+
+    const q1 = Math.abs(el1.charge);
+    const q2 = Math.abs(el2.charge);
+    const freqMod = Math.max(1, Math.min(4, 1 + (Math.round(noteInfo.freq) % 4)));
+
+    let sub1 = 1;
+    let sub2 = 1;
+
+    if (el1.charge > 0 && el2.charge < 0){
+      const div = gcd(q1, q2);
+      sub1 = Math.max(1, Math.min(6, q2 / div));
+      sub2 = Math.max(1, Math.min(6, q1 / div));
+      if (resonant && (sub1 + sub2) <= 4 && freqMod === 2){
+        sub1 = Math.min(6, sub1 * 2);
+        sub2 = Math.min(6, sub2 * 2);
+      }
+    } else if (el1.symbol === el2.symbol){
+      sub1 = Math.max(2, Math.min(4, 1 + (layer.id % 3)));
+      sub2 = 0;
+    } else {
+      const stepByWave = 1 + (layer.id % 3);
+      sub1 = Math.max(1, Math.min(4, (q1 || 1)));
+      sub2 = Math.max(1, Math.min(5, stepByWave + (q2 ? 0 : 1)));
+    }
+
+    const formula = sub2 > 0
+      ? `${el1.symbol}${toSubscript(sub1)}${el2.symbol}${toSubscript(sub2)}`
+      : `${el1.symbol}${toSubscript(sub1)}`;
+
+    return {
+      formula,
+      pairLabel: `${el1.symbol} + ${el2.symbol}`,
+      noteName: noteInfo.noteName,
+      freq: noteInfo.freq,
+      waveShort: layer.name.split("·")[1] || layer.name,
+      resonant
+    };
+  }
+
+  function registerHarmonicFormula(ionA, partner, layer, noteInfo, resonant){
+    const created = synthesizeChemicalFormula(ionA, partner, layer, noteInfo, resonant);
+    mState.formulasHistory.unshift(created);
+    if (mState.formulasHistory.length > 60){
+      mState.formulasHistory.pop();
+    }
+
+    mState.floatingFormulas.push({
+      text: created.formula,
+      sub: `${noteInfo.noteName} · ${created.waveShort}`,
+      x: Math.max(46, Math.min(mState.width - 46, ionA.x)),
+      y: Math.max(24, ionA.y - ionA.size - 8),
+      vy: -0.55,
+      alpha: 1.0,
+      color: resonant ? "#ffd36a" : "#77e6a5"
+    });
+    if (mState.floatingFormulas.length > 12){
+      mState.floatingFormulas.shift();
+    }
+
+    renderFormulasPanel();
+    return created;
+  }
 
   function translateEnergyFromWave(customHz){
     const hz = Number.isFinite(customHz) && customHz > 0
@@ -1830,6 +2031,7 @@ function instalarNucleosIAH() {
   function createParticles() {
     mState.particles = [];
     mState.ripples = [];
+    mState.floatingFormulas = [];
     const count = 35;
     const startOffset = Math.floor(Math.random() * ELEMENTS_118.length);
     const step = 3;
@@ -1980,7 +2182,7 @@ function instalarNucleosIAH() {
         const distToEdge = Math.abs(ion.y - wy);
         if (distToEdge <= ion.size + 4){
           const resonant = layer.chargeRef === ion.charge;
-          ion.hitCooldown = 14;
+          ion.hitCooldown = 16;
           ion.edgeGlow = resonant ? 1.25 : 0.9;
           ion.vy += (ion.y < wy ? -0.38 : 0.38) * Math.min(1.8, mState.amplitude);
 
@@ -1999,10 +2201,15 @@ function instalarNucleosIAH() {
           });
 
           if (res){
+            const partner = pickPartnerIon(ion, layer, res.freq);
+            const formed = registerHarmonicFormula(ion, partner, layer, res, resonant);
+
             mState.notesPlayed++;
-            mState.lastSummary = `${layer.name} · Z${ion.atomicNumber}:${ion.formula} · ${res.noteName}${resonant ? " ★" : ""}`;
+            mState.lastSummary = `${formed.formula} · ${res.noteName}${resonant ? " ★" : ""}`;
             updateNotesCounter();
             q("iahActive").textContent = mState.lastSummary;
+            q("iahMatterStatus").textContent =
+              `Armonía ${res.noteName} (${res.freq}Hz) en ${layer.name} → Fórmula ${formed.formula} (${formed.pairLabel})`;
             mState.ripples.push({
               x: ion.x,
               y: ion.y,
@@ -2032,6 +2239,13 @@ function instalarNucleosIAH() {
         a.vy *= -0.85;
         a.y = Math.max(a.size, Math.min(mState.height - a.size, a.y));
       }
+    }
+
+    for (let i = mState.floatingFormulas.length - 1; i >= 0; i--){
+      const ff = mState.floatingFormulas[i];
+      ff.y += ff.vy;
+      ff.alpha -= 0.012;
+      if (ff.alpha <= 0) mState.floatingFormulas.splice(i, 1);
     }
   }
 
@@ -2157,6 +2371,22 @@ function instalarNucleosIAH() {
       ctx.fillText(a.formula, 0, 0.5);
       ctx.restore();
     }
+
+    for (const ff of mState.floatingFormulas){
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ff.alpha);
+      ctx.font = "bold 12px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = ff.color;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = ff.color;
+      ctx.fillText(ff.text, ff.x, ff.y);
+      ctx.shadowBlur = 0;
+      ctx.font = "9.5px system-ui,sans-serif";
+      ctx.fillStyle = "#dce9ff";
+      ctx.fillText(ff.sub, ff.x, ff.y + 12);
+      ctx.restore();
+    }
   }
 
   function loop(time) {
@@ -2181,7 +2411,7 @@ function instalarNucleosIAH() {
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM modulando el campo";
+    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM formando fórmulas por armonía";
     activateCore(4);
     requestAnimationFrame(loop);
   }
@@ -2197,8 +2427,10 @@ function instalarNucleosIAH() {
     mState.frame = 0;
     mState.hypothesis = 0;
     mState.notesPlayed = 0;
+    mState.formulasHistory = [];
     mState.lastSummary = "—";
     updateNotesCounter();
+    renderFormulasPanel();
     createParticles();
     drawMatter(0);
     analyzeMatter();
@@ -2227,13 +2459,15 @@ function instalarNucleosIAH() {
   q("iahPlaySeq").onclick = playRecordedSequence;
   q("iahClearSeq").onclick = clearRecordedSequence;
   q("iahTranslateBtn").onclick = () => translateEnergyFromWave();
+  q("iahSendNomenclatureGuide").onclick = sendNomenclatureGuideToStudio;
+  q("iahClearFormulas").onclick = clearFormulas;
   q("iahFreq").oninput = updateLabels;
   q("iahForce").oninput = updateLabels;
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
 
   window.IAH_MATERIA = {
-    start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave,
+    start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave, clearFormulas, sendNomenclatureGuideToStudio,
     calculateForces, integrate, analyzeMatter, activateCore,
     elements118: ELEMENTS_118,
     getState: () => ({
@@ -2243,6 +2477,8 @@ function instalarNucleosIAH() {
       waves: WAVE_LAYERS.length,
       soloWaveId: mState.soloWaveId,
       sequenceLength: window.IAH_SONIDO?.getSequenceLength?.() || 0,
+      formulasCount: mState.formulasHistory.length,
+      recentFormulas: mState.formulasHistory.slice(0, 10),
       lastDato: mState.lastDato,
       frequency: mState.frequency,
       interaction: mState.interaction,
@@ -2254,6 +2490,7 @@ function instalarNucleosIAH() {
   };
 
   renderWaveToggles();
+  renderFormulasPanel();
   resize();
   createParticles();
   drawMatter(0);

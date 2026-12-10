@@ -1407,7 +1407,7 @@ function instalarNucleosIAH() {
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
     <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo de 118 elementos (Z=1..118) · 7 campos EM · Vibración por forma geométrica y armonía</p>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo completo de 118 elementos (Z=1..118) · 7 campos EM · Vibración por forma geométrica y armonía</p>
     <canvas id="iahMatterCanvas"></canvas>
     <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
     <div class="controls">
@@ -1656,7 +1656,6 @@ function instalarNucleosIAH() {
       const pulse = Math.pow(Math.abs(Math.sin(t * 0.5)), 0.55) * (Math.sin(t) >= 0 ? 1 : -1);
       return pulse * spec.vibAmp * mod;
     }
-    // Polígonos (pentágono / hexágono): vibración con armónicos de lóbulos
     const lobeWave = Math.sin(t) * 0.7 + Math.sin(t * spec.lobes * 0.5) * 0.3;
     return lobeWave * spec.vibAmp * mod;
   }
@@ -1943,7 +1942,7 @@ function instalarNucleosIAH() {
     c.beginPath();
 
     if (ion.shape === "circle"){
-      const steps = 28;
+      const steps = 24;
       for (let i = 0; i <= steps; i++){
         const ang = (i / steps) * Math.PI * 2;
         const ripple = 1 + vibWave * 0.35 * Math.sin(ang * 2 + ion.phase);
@@ -2071,15 +2070,13 @@ function instalarNucleosIAH() {
     mState.particles = [];
     mState.ripples = [];
     mState.floatingFormulas = [];
-    const count = 35;
-    const startOffset = Math.floor(Math.random() * ELEMENTS_118.length);
-    const step = 3;
+    const count = ELEMENTS_118.length;
 
     for (let i = 0; i < count; i++) {
-      const el = ELEMENTS_118[(startOffset + i * step) % ELEMENTS_118.length];
+      const el = ELEMENTS_118[i];
       const shapeObj = SHAPES[i % SHAPES.length];
       const charge = el.charge;
-      const size = 9 + (i % 3) * 2.2;
+      const size = 7.5 + (i % 3) * 1.4;
       const ion = {
         id: i,
         shape: shapeObj.key,
@@ -2092,8 +2089,8 @@ function instalarNucleosIAH() {
         size,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.025,
-        x: Math.random() * mState.width,
-        y: Math.random() * mState.height,
+        x: Math.random() * Math.max(40, mState.width),
+        y: Math.random() * Math.max(40, mState.height),
         vx: (Math.random() - 0.5) * 1.2,
         vy: (Math.random() - 0.5) * 1.2,
         mass: 0.72 + (el.z / 118) * 0.85 + Math.abs(charge) * 0.12,
@@ -2105,7 +2102,7 @@ function instalarNucleosIAH() {
       ion.edgeLength = computeEdgeLength(ion);
       mState.particles.push(ion);
     }
-    q("iahParticles").textContent = `${count} / ${ELEMENTS_118.length} elementos`;
+    q("iahParticles").textContent = `${count} / ${ELEMENTS_118.length} iones`;
     updateNotesCounter();
   }
 
@@ -2202,8 +2199,9 @@ function instalarNucleosIAH() {
         if (a.charge === 0 && b.charge === 0) continue;
         const dx = b.x - a.x, dy = b.y - a.y;
         const dist = Math.sqrt(dx * dx + dy * dy + 0.01);
+        if (dist > 140) continue;
         const qProduct = a.charge * b.charge;
-        let force = mState.interaction * mState.coupling * qProduct * (dist - 54) * 0.00028;
+        let force = mState.interaction * mState.coupling * qProduct * (dist - 46) * 0.00028;
         force = Math.max(-0.035, Math.min(0.035, force));
         const fx = force * dx / dist, fy = force * dy / dist;
         a.fx += fx; a.fy += fy;
@@ -2298,7 +2296,7 @@ function instalarNucleosIAH() {
     for (const a of p) kineticEnergy += 0.5 * a.mass * (a.vx * a.vx + a.vy * a.vy);
     for (let i = 0; i < p.length; i++) {
       for (let j = i + 1; j < p.length; j++) {
-        if (Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) < 70) coherence++;
+        if (Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y) < 58) coherence++;
         pairs++;
       }
     }
@@ -2355,12 +2353,12 @@ function instalarNucleosIAH() {
     for (let i = 0; i < p.length; i++) {
       for (let j = i + 1; j < p.length; j++) {
         const dist = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y);
-        if (dist < 70) {
+        if (dist < 54) {
           ctx.beginPath();
           ctx.moveTo(p[i].x, p[i].y);
           ctx.lineTo(p[j].x, p[j].y);
-          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 70) * 0.28})`;
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 54) * 0.22})`;
+          ctx.lineWidth = 0.9;
           ctx.stroke();
         }
       }
@@ -2404,14 +2402,12 @@ function instalarNucleosIAH() {
       traceIonShape(ctx, a, vibWave);
       ctx.fillStyle = a.edgeGlow > 0 ? "rgba(255,211,106,0.28)" : palette.fill;
       ctx.fill();
-      ctx.lineWidth = 1.5 + Math.abs(a.charge) * 0.25 + a.edgeGlow * 2.0;
+      ctx.lineWidth = 1.4 + Math.abs(a.charge) * 0.22 + a.edgeGlow * 1.8;
       ctx.strokeStyle = borderColor;
-      ctx.shadowBlur = 5 + Math.abs(a.charge) * 2 + a.edgeGlow * 12;
-      ctx.shadowColor = borderColor;
       ctx.stroke();
 
       ctx.fillStyle = "#eef5ff";
-      ctx.font = "bold 9.5px system-ui,sans-serif";
+      ctx.font = "bold 8.5px system-ui,sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(a.formula, 0, 0.5);
@@ -2457,7 +2453,7 @@ function instalarNucleosIAH() {
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · 118 elementos y 7 campos EM vibrando por forma";
+    q("iahMatterStatus").textContent = "Motor activo · 118 iones y 7 campos EM vibrando por forma";
     activateCore(4, { countThought: !silentThought });
     requestAnimationFrame(loop);
   }
@@ -2482,7 +2478,7 @@ function instalarNucleosIAH() {
     createParticles();
     drawMatter(0);
     analyzeMatter();
-    q("iahHypothesis").textContent = "Sistema reiniciado con selección de los 118 elementos";
+    q("iahHypothesis").textContent = "Sistema reiniciado con los 118 elementos activos";
     q("iahMatterStatus").textContent = "118 elementos y 7 campos EM reiniciados";
     mState.activeCores = 0;
     q("iahActive").textContent = "0";

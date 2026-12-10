@@ -899,7 +899,7 @@ catch { setStatus("Almacenamiento local restringido: las funciones siguen activa
 
 <script>
 /* =========================================================
-   IAH ∞ — SINTETIZADOR CON TIMBRES EM, FORMA Y SECUENCIA
+   IAH ∞ — SINTETIZADOR CON SONIDO PROPIO POR ION, FORMA Y EM
 ========================================================= */
 window.IAH_SONIDO = (() => {
  const CORE_PROFILES = [
@@ -932,12 +932,12 @@ window.IAH_SONIDO = (() => {
  };
 
  const SHAPE_AUDIO_MODS = {
-  circle:   { lfoMult: 0.85, depthMult: 0.75, harmBoost: 0.0,   durMult: 1.08 },
-  triangle: { lfoMult: 1.15, depthMult: 1.10, harmBoost: 0.015, durMult: 0.95 },
-  square:   { lfoMult: 1.35, depthMult: 1.20, harmBoost: 0.025, durMult: 0.90 },
-  pentagon: { lfoMult: 1.25, depthMult: 1.15, harmBoost: 0.02,  durMult: 1.00 },
-  hexagon:  { lfoMult: 1.05, depthMult: 0.95, harmBoost: 0.015, durMult: 1.05 },
-  star4:    { lfoMult: 1.55, depthMult: 1.45, harmBoost: 0.035, durMult: 0.92 }
+  circle:   { lfoMult: 0.85, depthMult: 0.75, harmBoost: 0.0,   durMult: 1.08, ionPitchSpread: 0.0 },
+  triangle: { lfoMult: 1.15, depthMult: 1.10, harmBoost: 0.015, durMult: 0.95, ionPitchSpread: 0.25 },
+  square:   { lfoMult: 1.35, depthMult: 1.20, harmBoost: 0.025, durMult: 0.90, ionPitchSpread: -0.2 },
+  pentagon: { lfoMult: 1.25, depthMult: 1.15, harmBoost: 0.02,  durMult: 1.00, ionPitchSpread: 0.35 },
+  hexagon:  { lfoMult: 1.05, depthMult: 0.95, harmBoost: 0.015, durMult: 1.05, ionPitchSpread: -0.15 },
+  star4:    { lfoMult: 1.55, depthMult: 1.45, harmBoost: 0.035, durMult: 0.92, ionPitchSpread: 0.5 }
  };
 
  const NOTE_NAMES = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
@@ -1043,7 +1043,25 @@ window.IAH_SONIDO = (() => {
   return `${NOTE_NAMES[normalized]}${octave}`;
  }
 
- function triggerSynthesizedNote({ freq, noteName, emType = "polar", shapeKey = "circle", charge = 0, lengthRatio = 0.35, resonant = false, velocity = 1 }){
+ function getIonSignature(ion){
+  const zNum = Math.max(1, Math.min(118, Math.round(Number(ion?.atomicNumber) || 1)));
+  const q = Math.max(-3, Math.min(3, Math.round(Number(ion?.charge) || 0)));
+  const shapeKey = ion?.shape || "circle";
+  const shapeMod = SHAPE_AUDIO_MODS[shapeKey] || SHAPE_AUDIO_MODS.circle;
+  // Cada número atómico Z recibe un desplazamiento micro-tonal propio para distinguir cada ion
+  const uniqueDetuneCents = ((zNum * 29 + (q + 3) * 17) % 97) - 48;
+  const ionSemitoneOffset = ((zNum - 1) % 24) + q * 1.5 + shapeMod.ionPitchSpread;
+  return {
+   zNum,
+   charge: q,
+   shapeKey,
+   shapeMod,
+   uniqueDetuneCents,
+   ionSemitoneOffset
+  };
+ }
+
+ function triggerSynthesizedNote({ freq, noteName, emType = "polar", shapeKey = "circle", charge = 0, lengthRatio = 0.35, resonant = false, velocity = 1, detuneCents = 0, ionFactor = 1 }){
   if(!isEnabled()) return null;
   if(activeVoices >= MAX_VOICES) return null;
   const audioCtx = ensureAudio();
@@ -1054,7 +1072,7 @@ window.IAH_SONIDO = (() => {
   const absQ = Math.abs(Math.max(-3, Math.min(3, Math.round(Number(charge) || 0))));
   const now = audioCtx.currentTime;
   const baseDur = 0.14 + lengthRatio * 0.30 + absQ * 0.025 + timbre.durBoost + (resonant ? 0.07 : 0);
-  const duration = Math.min(0.72, Math.max(0.14, baseDur * shapeMod.durMult));
+  const duration = Math.min(0.75, Math.max(0.14, baseDur * shapeMod.durMult));
   const peakGain = Math.min(0.22, Math.max(0.055, 0.075 + absQ * 0.018 + (resonant ? 0.035 : 0) + Math.min(0.055, velocity * 0.018)));
 
   const osc = audioCtx.createOscillator();
@@ -1068,20 +1086,24 @@ window.IAH_SONIDO = (() => {
   osc.type = timbre.waveType;
   const endFactor = emType === "espiral" && charge < 0 ? 1 / timbre.glideEnd : timbre.glideEnd;
   osc.frequency.setValueAtTime(freq, now);
+  if(typeof osc.detune !== "undefined" && detuneCents){
+   osc.detune.setValueAtTime(detuneCents, now);
+  }
   osc.frequency.exponentialRampToValueAtTime(Math.max(85, freq * endFactor), now + duration);
 
   lfo.type = "sine";
-  lfo.frequency.setValueAtTime((timbre.lfoRate + Math.min(6, velocity * 0.8)) * shapeMod.lfoMult, now);
+  lfo.frequency.setValueAtTime((timbre.lfoRate + (ionFactor % 4) * 0.65 + Math.min(6, velocity * 0.8)) * shapeMod.lfoMult, now);
   lfoGain.gain.setValueAtTime(timbre.lfoDepth * (0.6 + absQ * 0.25) * shapeMod.depthMult, now);
   lfo.connect(lfoGain);
   lfoGain.connect(osc.frequency);
 
   harmonic.type = timbre.harmType;
-  harmonic.frequency.setValueAtTime(freq * timbre.harmRatio, now);
+  const ratio = timbre.harmRatio + ((ionFactor % 5) - 2) * 0.04;
+  harmonic.frequency.setValueAtTime(freq * ratio, now);
   harmonicGain.gain.setValueAtTime((timbre.waveType === "square" ? 0.03 : 0.055) + absQ * 0.025 + shapeMod.harmBoost + (resonant ? 0.025 : 0), now);
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(Math.min(5000, freq * (timbre.filterMult + absQ * 0.45 - lengthRatio * 0.9)), now);
+  filter.frequency.setValueAtTime(Math.min(5200, freq * (timbre.filterMult + absQ * 0.45 - lengthRatio * 0.9)), now);
 
   env.gain.setValueAtTime(0.0001, now);
   env.gain.linearRampToValueAtTime(peakGain, now + 0.014);
@@ -1107,27 +1129,36 @@ window.IAH_SONIDO = (() => {
   return { noteName, freq: Math.round(freq) };
  }
 
- function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, emType = "polar", shapeKey = "circle", waveLabel = "", ionLabel = "", charge = 0, atomicNumber = 1, resonant = false, velocity = 1, recordSequence = true }){
-  if(!isEnabled()) return null;
+ function playIonOwnSound(ion, { scaleKey = "periodic", waveIndex = 0, emType = "polar", waveLabel = "", resonant = false, velocity = 1, recordSequence = true } = {}){
+  if(!isEnabled() || !ion) return null;
   const musicEl = document.getElementById("iahWaveMusicToggle");
   if(musicEl && !musicEl.checked) return null;
 
   const scaleObj = SCALES[scaleKey] || SCALES.periodic;
   const intervals = scaleObj.intervals;
-
-  const clampedLen = Math.max(20, Math.min(140, Number(perimeterPx) || 40));
+  const sig = getIonSignature(ion);
+  const clampedLen = Math.max(20, Math.min(140, Number(ion.edgeLength) || 40));
   const lengthRatio = (clampedLen - 20) / 120;
-  const q = Math.max(-3, Math.min(3, Math.round(Number(charge) || 0)));
-  const zNum = Math.max(1, Math.min(118, Math.round(Number(atomicNumber) || 1)));
 
-  const periodicStep = (zNum + (q + 3) * 2 + Math.round((1 - lengthRatio) * 5)) % intervals.length;
+  const periodicStep = (sig.zNum + (sig.charge + 3) * 3 + Math.round((1 - lengthRatio) * 4)) % intervals.length;
   const waveShift = [0, 2, 4, 5, 7, 9, 11][waveIndex % 7] || 0;
-  const chargeShift = q * 1.5;
-  const semitone = intervals[periodicStep] + chargeShift + waveShift;
-  const freq = semitoneToFreq(semitone, 261.63);
+  const semitone = intervals[periodicStep] + sig.ionSemitoneOffset * 0.45 + waveShift;
+  const freq = semitoneToFreq(semitone, 220.0) * (1 + ((sig.zNum % 13) - 6) * 0.0045);
   const noteName = semitoneToNoteName(semitone);
+  const ionLabel = `Z${sig.zNum}:${ion.formula || ion.symbol || "Ion"}`;
 
-  const played = triggerSynthesizedNote({ freq, noteName, emType, shapeKey, charge: q, lengthRatio, resonant, velocity });
+  const played = triggerSynthesizedNote({
+   freq,
+   noteName,
+   emType,
+   shapeKey: sig.shapeKey,
+   charge: sig.charge,
+   lengthRatio,
+   resonant,
+   velocity,
+   detuneCents: sig.uniqueDetuneCents,
+   ionFactor: sig.zNum
+  });
   if(!played) return null;
 
   if(recordSequence){
@@ -1135,10 +1166,12 @@ window.IAH_SONIDO = (() => {
     noteName,
     freq: Math.round(freq),
     emType,
-    shapeKey,
+    shapeKey: sig.shapeKey,
     waveLabel,
     ionLabel,
-    charge: q,
+    charge: sig.charge,
+    atomicNumber: sig.zNum,
+    detuneCents: sig.uniqueDetuneCents,
     lengthRatio,
     resonant
    });
@@ -1147,7 +1180,14 @@ window.IAH_SONIDO = (() => {
    }
   }
 
-  return { noteName, lengthPx: Math.round(clampedLen), charge: q, freq: Math.round(freq), seqCount: sequenceBuffer.length };
+  return { noteName, lengthPx: Math.round(clampedLen), charge: sig.charge, freq: Math.round(freq), ionLabel, seqCount: sequenceBuffer.length };
+ }
+
+ function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, emType = "polar", shapeKey = "circle", waveLabel = "", ionLabel = "", charge = 0, atomicNumber = 1, resonant = false, velocity = 1, recordSequence = true }){
+  return playIonOwnSound(
+   { atomicNumber, charge, shape: shapeKey, edgeLength: perimeterPx, symbol: ionLabel, formula: ionLabel },
+   { scaleKey, waveIndex, emType, waveLabel, resonant, velocity, recordSequence }
+  );
  }
 
  function playSequence(onStep){
@@ -1169,7 +1209,9 @@ window.IAH_SONIDO = (() => {
      charge: item.charge,
      lengthRatio: item.lengthRatio,
      resonant: item.resonant,
-     velocity: 1.2
+     velocity: 1.2,
+     detuneCents: item.detuneCents || 0,
+     ionFactor: item.atomicNumber || 1
     });
     if(typeof onStep === "function"){
      onStep(item, idx + 1, items.length);
@@ -1260,6 +1302,7 @@ window.IAH_SONIDO = (() => {
   profiles: CORE_PROFILES,
   scales: SCALES,
   playCoreTone,
+  playIonOwnSound,
   playEdgeLengthSound,
   playSequence,
   clearSequence,
@@ -1319,7 +1362,7 @@ window.IAH_TRADUCTOR = IAH_TRADUCTOR;
 
 <script>
 /* =========================================================
-   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + VIBRACIÓN POR FORMA
+   IAH ∞ — 118 ELEMENTOS + 7 CAMPOS EM + SONIDO PROPIO POR ION
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1339,6 +1382,7 @@ function instalarNucleosIAH() {
   #IAH_MATERIA_ENGINE canvas {
     display:block; width:100%; height:360px;
     background:#050b17; border:1px solid #24516a; border-radius:14px;
+    cursor:pointer;
   }
   #IAH_MATERIA_ENGINE button {
     background:#123d50; border:1px solid #54f1e2; border-radius:9px;
@@ -1407,9 +1451,9 @@ function instalarNucleosIAH() {
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
     <h2>⚛ IAH ∞ · 118 ELEMENTOS + 7 CAMPOS ELECTROMAGNÉTICOS</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo completo de 118 elementos (Z=1..118) · 7 campos EM · Vibración por forma geométrica y armonía</p>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Catálogo completo de 118 elementos (Z=1..118) · Sonido propio por ion · Vibración por forma geométrica y 7 campos EM</p>
     <canvas id="iahMatterCanvas"></canvas>
-    <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia</div>
+    <div class="status" id="iahMatterStatus">118 elementos y 7 campos electromagnéticos preparados · Activa materia o toca un ion</div>
     <div class="controls">
       <button id="iahMatterStart" type="button">ACTIVAR MATERIA</button>
       <button id="iahMatterPause" type="button">PAUSAR</button>
@@ -2106,6 +2150,51 @@ function instalarNucleosIAH() {
     updateNotesCounter();
   }
 
+  function emitSingleIonSound(ion, { waveIndex = 0, emType = "polar", waveLabel = "Toque directo", resonant = false, recordSequence = true } = {}){
+    if (!ion) return null;
+    window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
+    const scaleKey = q("iahScaleSelect")?.value || "periodic";
+    const res = window.IAH_SONIDO?.playIonOwnSound(ion, {
+      scaleKey,
+      waveIndex,
+      emType,
+      waveLabel,
+      resonant,
+      velocity: Math.hypot(ion.vx, ion.vy) + mState.frequency * 0.3,
+      recordSequence
+    });
+    if (res){
+      ion.edgeGlow = resonant ? 1.25 : 1.0;
+      mState.notesPlayed++;
+      mState.lastSummary = `${ion.formula} · ${res.noteName} (${res.freq}Hz)`;
+      updateNotesCounter();
+      q("iahActive").textContent = mState.lastSummary;
+      q("iahMatterStatus").textContent =
+        `Sonido propio de ${ion.elementName} (${ion.formula}, Z=${ion.atomicNumber}, ${ion.shapeLabel}) → ${res.noteName} (${res.freq} Hz)`;
+      mState.ripples.push({
+        x: ion.x,
+        y: ion.y,
+        r: ion.size + 2,
+        maxR: ion.size + 22,
+        alpha: 0.85,
+        color: getChargePalette(ion.charge).stroke
+      });
+      if (!mState.running) drawMatter(mState.frame);
+    }
+    return res;
+  }
+
+  function playIonById(id){
+    const ion = mState.particles.find(p => p.id === id || p.atomicNumber === id);
+    return emitSingleIonSound(ion);
+  }
+
+  function playIonBySymbol(symbol){
+    const target = String(symbol || "").trim().toLowerCase();
+    const ion = mState.particles.find(p => p.symbol.toLowerCase() === target || p.formula.toLowerCase() === target);
+    return emitSingleIonSound(ion);
+  }
+
   function updateLabels() {
     mState.frequency = Number(q("iahFreq").value);
     mState.interaction = Number(q("iahForce").value);
@@ -2226,16 +2315,11 @@ function instalarNucleosIAH() {
           ion.edgeGlow = resonant ? 1.25 : 0.9;
           ion.vy += (ion.y < wy ? -0.38 : 0.38) * Math.min(1.8, mState.amplitude);
 
-          const res = window.IAH_SONIDO?.playEdgeLengthSound({
+          const res = window.IAH_SONIDO?.playIonOwnSound(ion, {
             scaleKey,
-            perimeterPx: ion.edgeLength,
             waveIndex: layer.id,
             emType: layer.emType,
-            shapeKey: ion.shape,
             waveLabel: layer.name,
-            ionLabel: `Z${ion.atomicNumber}:${ion.formula}`,
-            charge: ion.charge,
-            atomicNumber: ion.atomicNumber,
             resonant,
             velocity: Math.hypot(ion.vx, ion.vy) + mState.frequency * 0.25,
             recordSequence: true
@@ -2246,11 +2330,11 @@ function instalarNucleosIAH() {
             const formed = registerHarmonicFormula(ion, partner, layer, res, resonant);
 
             mState.notesPlayed++;
-            mState.lastSummary = `${formed.formula} · ${res.noteName}${resonant ? " ★" : ""}`;
+            mState.lastSummary = `${formed.formula} · ${ion.formula}:${res.noteName}${resonant ? " ★" : ""}`;
             updateNotesCounter();
             q("iahActive").textContent = mState.lastSummary;
             q("iahMatterStatus").textContent =
-              `Armonía ${res.noteName} (${res.freq}Hz) · ${ion.shapeLabel} en ${layer.name} → ${formed.formula}`;
+              `Sonido propio de ${ion.formula} (${res.noteName}, ${res.freq}Hz) en ${layer.name} → ${formed.formula}`;
             mState.ripples.push({
               x: ion.x,
               y: ion.y,
@@ -2453,7 +2537,7 @@ function instalarNucleosIAH() {
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · 118 iones y 7 campos EM vibrando por forma";
+    q("iahMatterStatus").textContent = "Motor activo · Cada ion emite su sonido propio al cruzar las 7 ondas";
     activateCore(4, { countThought: !silentThought });
     requestAnimationFrame(loop);
   }
@@ -2495,6 +2579,24 @@ function instalarNucleosIAH() {
     drawMatter(mState.frame);
   }
 
+  canvas.addEventListener("click", (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = ev.clientX - rect.left;
+    const py = ev.clientY - rect.top;
+    let nearest = null;
+    let bestDist = 28;
+    for (const ion of mState.particles){
+      const d = Math.hypot(ion.x - px, ion.y - py);
+      if (d < bestDist){
+        bestDist = d;
+        nearest = ion;
+      }
+    }
+    if (nearest){
+      emitSingleIonSound(nearest);
+    }
+  });
+
   q("iahMatterStart").onclick = () => start();
   q("iahMatterPause").onclick = pause;
   q("iahMatterReset").onclick = reset;
@@ -2512,6 +2614,7 @@ function instalarNucleosIAH() {
 
   window.IAH_MATERIA = {
     start, pause, reset, openIllogicalCore, triggerWavePulse, playRecordedSequence, clearRecordedSequence, translateEnergyFromWave, clearFormulas, sendNomenclatureGuideToStudio,
+    playIonById, playIonBySymbol,
     calculateForces, integrate, analyzeMatter, activateCore,
     elements118: ELEMENTS_118,
     shapes: SHAPES,

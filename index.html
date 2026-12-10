@@ -911,7 +911,6 @@ window.IAH_SONIDO = (() => {
   { index: 7, name: "COORDINACIÓN", freq: 587.33, type: "triangle", vibRate: 5.0, vibDepth: 7 }
  ];
 
- // Escalas musicales, incluyendo la escala periódica iónica
  const SCALES = {
   periodic:   { label: "Periódica Iónica",  intervals: [0, 1, 3, 5, 7, 8, 10, 12, 13, 15, 17, 19, 20, 22, 24] },
   pentatonic: { label: "Pentatónica Mayor", intervals: [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24] },
@@ -926,7 +925,7 @@ window.IAH_SONIDO = (() => {
  let masterGain = null;
  let lastEnergyPulse = 0;
  let activeVoices = 0;
- const MAX_VOICES = 12;
+ const MAX_VOICES = 14;
 
  function getVolume(){
   const el = document.getElementById("synthVol");
@@ -1020,8 +1019,8 @@ window.IAH_SONIDO = (() => {
   return `${NOTE_NAMES[normalized]}${octave}`;
  }
 
- // Combina la escala periódica de iones, el número atómico Z, la carga y la longitud del borde
- function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, charge = 0, atomicNumber = 1, velocity = 1 }){
+ // Escala periódica de iones sobre 7 ondas (W1..W7)
+ function playEdgeLengthSound({ scaleKey = "periodic", perimeterPx = 40, waveIndex = 0, charge = 0, atomicNumber = 1, resonant = false, velocity = 1 }){
   if(!isEnabled()) return null;
   const musicEl = document.getElementById("iahWaveMusicToggle");
   if(musicEl && !musicEl.checked) return null;
@@ -1039,17 +1038,16 @@ window.IAH_SONIDO = (() => {
   const absQ = Math.abs(q);
   const zNum = Math.max(1, Math.round(Number(atomicNumber) || 1));
 
-  // Paso de escala periódico: combina Z y carga iónica con la longitud del borde
   const periodicStep = (zNum + (q + 3) * 2 + Math.round((1 - lengthRatio) * 5)) % intervals.length;
-  const waveShift = [0, 3, 5, 7, 10][waveIndex % 5] || 0;
+  const waveShift = [0, 2, 4, 5, 7, 9, 11][waveIndex % 7] || 0;
   const chargeShift = q * 1.5;
   const semitone = intervals[periodicStep] + chargeShift + waveShift;
   const freq = semitoneToFreq(semitone, 261.63);
   const noteName = semitoneToNoteName(semitone);
 
   const now = audioCtx.currentTime;
-  const duration = Math.min(0.65, Math.max(0.14, 0.14 + lengthRatio * 0.34 + absQ * 0.03));
-  const peakGain = Math.min(0.24, Math.max(0.06, 0.085 + absQ * 0.022 + Math.min(0.07, velocity * 0.025)));
+  const duration = Math.min(0.68, Math.max(0.14, 0.14 + lengthRatio * 0.32 + absQ * 0.03 + (resonant ? 0.08 : 0)));
+  const peakGain = Math.min(0.24, Math.max(0.06, 0.08 + absQ * 0.02 + (resonant ? 0.04 : 0) + Math.min(0.06, velocity * 0.02)));
 
   const osc = audioCtx.createOscillator();
   const harmonic = audioCtx.createOscillator();
@@ -1062,8 +1060,8 @@ window.IAH_SONIDO = (() => {
   osc.frequency.exponentialRampToValueAtTime(Math.max(85, freq * (1 - lengthRatio * 0.03)), now + duration);
 
   harmonic.type = "sine";
-  harmonic.frequency.setValueAtTime(freq * (waveIndex % 2 === 0 ? 1.5 : 2), now);
-  harmonicGain.gain.setValueAtTime(0.055 + absQ * 0.035, now);
+  harmonic.frequency.setValueAtTime(freq * (resonant ? 2 : (waveIndex % 2 === 0 ? 1.5 : 1.25)), now);
+  harmonicGain.gain.setValueAtTime(0.05 + absQ * 0.035 + (resonant ? 0.03 : 0), now);
 
   filter.type = "lowpass";
   filter.frequency.setValueAtTime(Math.min(4800, freq * (3.5 + absQ * 0.65 - lengthRatio * 1.1)), now);
@@ -1191,7 +1189,7 @@ if(document.readyState !== "loading"){
 
 <script>
 /* =========================================================
-   IAH ∞ — MOTOR DE 5 ONDAS Y ESCALA PERIÓDICA DE IONES
+   IAH ∞ — MOTOR DE 7 ONDAS PERIÓDICAS Y ESCALA DE IONES
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1209,7 +1207,7 @@ function instalarNucleosIAH() {
   }
   #IAH_MATERIA_ENGINE h2 { text-align:center; color:#54f1e2; margin-top:0; }
   #IAH_MATERIA_ENGINE canvas {
-    display:block; width:100%; height:320px;
+    display:block; width:100%; height:350px;
     background:#050b17; border:1px solid #24516a; border-radius:14px;
   }
   #IAH_MATERIA_ENGINE button {
@@ -1237,20 +1235,20 @@ function instalarNucleosIAH() {
   const panel = document.createElement("section");
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
-    <h2>⚛ IAH ∞ · APERTURA DE NÚCLEOS · 5 ONDAS + ESCALA PERIÓDICA</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">5 capas de onda armónica interactúan con los bordes de iones periódicos según su escala musical</p>
+    <h2>⚛ IAH ∞ · APERTURA DE NÚCLEOS · 7 ONDAS + ESCALA PERIÓDICA</h2>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">7 ondas periódicas (W1:+3 a W7:−3) resonando con los bordes y fórmulas de los iones</p>
     <canvas id="iahMatterCanvas"></canvas>
-    <div class="status" id="iahMatterStatus">5 ondas y núcleos periódicos preparados · Activa materia o pulsa "Abrir núcleo ilógico"</div>
+    <div class="status" id="iahMatterStatus">7 ondas y núcleos periódicos preparados · Activa materia o pulsa "Abrir núcleo ilógico"</div>
     <div class="controls">
       <button id="iahMatterStart" type="button">ACTIVAR MATERIA</button>
       <button id="iahMatterPause" type="button">PAUSAR</button>
       <button id="iahMatterReset" type="button">REINICIAR</button>
       <button id="iahMatterExplore" type="button">ABRIR NÚCLEO ILÓGICO</button>
-      <button id="iahInjectWave" type="button">🌊 PULSO DE 5 ONDAS</button>
+      <button id="iahInjectWave" type="button">🌊 PULSO DE 7 ONDAS</button>
     </div>
     <div class="music-toolbar">
       <label class="check" style="margin:0">
-        <input id="iahWaveMusicToggle" type="checkbox" checked> 🎵 Escala sonora al tocar 5 ondas
+        <input id="iahWaveMusicToggle" type="checkbox" checked> 🎵 Escala sonora al tocar 7 ondas
       </label>
       <div>
         <label for="iahScaleSelect" style="color:#9bacc7;margin-right:6px">Escala:</label>
@@ -1271,7 +1269,7 @@ function instalarNucleosIAH() {
     </div>
     <div class="metrics">
       <div class="metric">IONES PERIÓDICOS<strong id="iahParticles">0</strong></div>
-      <div class="metric">PULSOS EN 5 ONDAS<strong id="iahNotesCount">0</strong></div>
+      <div class="metric">PULSOS EN 7 ONDAS<strong id="iahNotesCount">0</strong></div>
       <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
       <div class="metric">ONDA / FÓRMULA / NOTA<strong id="iahActive">0</strong></div>
     </div>
@@ -1346,13 +1344,15 @@ function instalarNucleosIAH() {
 
   const CHARGE_POOL = [3, 2, 1, 0, -1, -2, -3];
 
-  // 5 ondas distribuidas a lo largo del campo
+  // 7 ondas alineadas con los 7 estados de carga (+3 a −3) y los 7 períodos
   const WAVE_LAYERS = [
-    { id: 0, name: "W1·Cian",     freqMult: 1.0,  ampMult: 0.92, speedMult: 1.0,  yRatio: 0.22, color: "rgba(84,241,226,0.58)" },
-    { id: 1, name: "W2·Dorada",   freqMult: 1.45, ampMult: 0.78, speedMult: -1.2, yRatio: 0.36, color: "rgba(255,211,106,0.54)" },
-    { id: 2, name: "W3·Morada",   freqMult: 1.95, ampMult: 0.68, speedMult: 1.45, yRatio: 0.50, color: "rgba(185,154,255,0.58)" },
-    { id: 3, name: "W4·Verde",    freqMult: 2.4,  ampMult: 0.60, speedMult: -1.65,yRatio: 0.64, color: "rgba(119,230,165,0.55)" },
-    { id: 4, name: "W5·Coral",    freqMult: 2.9,  ampMult: 0.52, speedMult: 1.9,  yRatio: 0.78, color: "rgba(255,133,133,0.55)" }
+    { id: 0, chargeRef: 3,  name: "W1(+3)", freqMult: 1.0,  ampMult: 0.85, speedMult: 1.0,   yRatio: 0.14, color: "rgba(84,241,226,0.58)" },
+    { id: 1, chargeRef: 2,  name: "W2(+2)", freqMult: 1.35, ampMult: 0.76, speedMult: -1.15, yRatio: 0.26, color: "rgba(72,209,204,0.55)" },
+    { id: 2, chargeRef: 1,  name: "W3(+1)", freqMult: 1.7,  ampMult: 0.68, speedMult: 1.3,   yRatio: 0.38, color: "rgba(119,230,165,0.55)" },
+    { id: 3, chargeRef: 0,  name: "W4(0)",  freqMult: 2.05, ampMult: 0.60, speedMult: -1.45, yRatio: 0.50, color: "rgba(255,211,106,0.54)" },
+    { id: 4, chargeRef: -1, name: "W5(−1)", freqMult: 2.4,  ampMult: 0.56, speedMult: 1.6,   yRatio: 0.62, color: "rgba(201,168,255,0.55)" },
+    { id: 5, chargeRef: -2, name: "W6(−2)", freqMult: 2.75, ampMult: 0.50, speedMult: -1.75, yRatio: 0.74, color: "rgba(185,154,255,0.56)" },
+    { id: 6, chargeRef: -3, name: "W7(−3)", freqMult: 3.1,  ampMult: 0.45, speedMult: 1.9,   yRatio: 0.86, color: "rgba(255,133,133,0.56)" }
   ];
 
   const mState = {
@@ -1433,8 +1433,8 @@ function instalarNucleosIAH() {
 
   function getWaveY(layer, x, time){
     const baseY = mState.height * layer.yRatio;
-    const phase = time * mState.frequency * 0.002 * layer.speedMult + layer.id * 1.15;
-    return baseY + Math.sin(x * 0.022 * layer.freqMult + phase) * 20 * mState.amplitude * layer.ampMult;
+    const phase = time * mState.frequency * 0.002 * layer.speedMult + layer.id * 0.95;
+    return baseY + Math.sin(x * 0.022 * layer.freqMult + phase) * 16 * mState.amplitude * layer.ampMult;
   }
 
   function createParticles() {
@@ -1492,11 +1492,11 @@ function instalarNucleosIAH() {
   function openIllogicalCore() {
     mState.hypothesis++;
     const hypotheses = [
-      { name: "Polifonía periódica en 5 ondas", frequency: 1.5, coupling: 1.2, amplitude: 0.95 },
-      { name: "Dipolos en escala iónica", frequency: 2.8, coupling: 1.8, amplitude: 0.8 },
+      { name: "Polifonía de 7 períodos", frequency: 1.5, coupling: 1.2, amplitude: 0.95 },
+      { name: "Resonancia carga-onda (+3 a −3)", frequency: 2.8, coupling: 1.8, amplitude: 0.8 },
       { name: "Armónicos atómicos Z", frequency: 4.5, coupling: 0.4, amplitude: 1.2 },
-      { name: "Oscilación de valencias", frequency: 6.2, coupling: 0.9, amplitude: 1.4 },
-      { name: "Equilibrio en 5 ondas", frequency: 0.9, coupling: 1.5, amplitude: 0.75 }
+      { name: "Oscilación de 7 niveles", frequency: 6.2, coupling: 0.9, amplitude: 1.35 },
+      { name: "Equilibrio en 7 ondas", frequency: 0.9, coupling: 1.5, amplitude: 0.75 }
     ];
     const selected = hypotheses[Math.floor(Math.random() * hypotheses.length)];
     mState.frequency = selected.frequency;
@@ -1508,7 +1508,7 @@ function instalarNucleosIAH() {
     q("iahFreqValue").textContent = mState.frequency.toFixed(1);
     q("iahForceValue").textContent = mState.interaction.toFixed(1);
     q("iahHypothesis").textContent = "HIPÓTESIS " + mState.hypothesis + " · " + selected.name;
-    q("iahMatterStatus").textContent = "Núcleo ilógico modulando 5 ondas sobre iones periódicos";
+    q("iahMatterStatus").textContent = "Núcleo ilógico modulando 7 ondas sobre iones periódicos";
     activateCore(2);
     return selected;
   }
@@ -1519,7 +1519,7 @@ function instalarNucleosIAH() {
       ion.hitCooldown = 0;
       ion.vy += (Math.random() - 0.5) * 2.2 * (1 + Math.abs(ion.charge) * 0.15);
     }
-    q("iahMatterStatus").textContent = "Pulso de 5 ondas lanzado sobre los iones periódicos";
+    q("iahMatterStatus").textContent = "Pulso de 7 ondas lanzado sobre los iones periódicos";
     if (!mState.running) start();
   }
 
@@ -1535,9 +1535,10 @@ function instalarNucleosIAH() {
       for (const layer of WAVE_LAYERS){
         const wy = getWaveY(layer, a.x, time);
         const dyWave = wy - a.y;
-        a.fy += Math.sin(time * mState.frequency * 0.002 * layer.speedMult + a.phase + a.x * 0.015) * 0.11 * mState.amplitude;
-        if (Math.abs(dyWave) < 16){
-          a.fy += dyWave * 0.01 * mState.amplitude * (1 + Math.abs(a.charge) * 0.1);
+        const isMatchedLevel = layer.chargeRef === a.charge;
+        a.fy += Math.sin(time * mState.frequency * 0.002 * layer.speedMult + a.phase + a.x * 0.015) * 0.08 * mState.amplitude;
+        if (Math.abs(dyWave) < 14){
+          a.fy += dyWave * (isMatchedLevel ? 0.014 : 0.008) * mState.amplitude;
         }
       }
 
@@ -1570,10 +1571,11 @@ function instalarNucleosIAH() {
       for (const layer of WAVE_LAYERS){
         const wy = getWaveY(layer, ion.x, time);
         const distToEdge = Math.abs(ion.y - wy);
-        if (distToEdge <= ion.size + 4.5){
+        if (distToEdge <= ion.size + 4){
+          const resonant = layer.chargeRef === ion.charge;
           ion.hitCooldown = 14;
-          ion.edgeGlow = 1;
-          ion.vy += (ion.y < wy ? -0.42 : 0.42) * Math.min(1.8, mState.amplitude);
+          ion.edgeGlow = resonant ? 1.25 : 0.9;
+          ion.vy += (ion.y < wy ? -0.38 : 0.38) * Math.min(1.8, mState.amplitude);
 
           const res = window.IAH_SONIDO?.playEdgeLengthSound({
             scaleKey,
@@ -1581,21 +1583,22 @@ function instalarNucleosIAH() {
             waveIndex: layer.id,
             charge: ion.charge,
             atomicNumber: ion.atomicNumber,
+            resonant,
             velocity: Math.hypot(ion.vx, ion.vy) + mState.frequency * 0.25
           });
 
           if (res){
             mState.notesPlayed++;
-            mState.lastSummary = `${layer.name} · ${ion.formula} · ${res.noteName} (${res.lengthPx}px)`;
+            mState.lastSummary = `${layer.name} · ${ion.formula} · ${res.noteName}${resonant ? " ★" : ""}`;
             q("iahNotesCount").textContent = String(mState.notesPlayed);
             q("iahActive").textContent = mState.lastSummary;
             mState.ripples.push({
               x: ion.x,
               y: ion.y,
               r: ion.size + 2,
-              maxR: ion.size + 22,
+              maxR: ion.size + (resonant ? 26 : 19),
               alpha: 0.85,
-              color: layer.color
+              color: resonant ? "#ffd36a" : layer.color
             });
           }
           break;
@@ -1650,7 +1653,7 @@ function instalarNucleosIAH() {
           ctx.beginPath();
           ctx.moveTo(p[i].x, p[i].y);
           ctx.lineTo(p[j].x, p[j].y);
-          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 70) * 0.32})`;
+          ctx.strokeStyle = `rgba(84,241,226,${(1 - dist / 70) * 0.30})`;
           ctx.lineWidth = 1;
           ctx.stroke();
         }
@@ -1664,7 +1667,7 @@ function instalarNucleosIAH() {
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = layer.color;
-      ctx.lineWidth = layer.id === 0 ? 2 : 1.45;
+      ctx.lineWidth = layer.id === 3 ? 1.85 : 1.35;
       ctx.stroke();
     }
 
@@ -1690,7 +1693,7 @@ function instalarNucleosIAH() {
       traceIonShape(ctx, a);
       ctx.fillStyle = a.edgeGlow > 0 ? "rgba(255,211,106,0.28)" : palette.fill;
       ctx.fill();
-      ctx.lineWidth = 1.5 + Math.abs(a.charge) * 0.25 + a.edgeGlow * 2.2;
+      ctx.lineWidth = 1.5 + Math.abs(a.charge) * 0.25 + a.edgeGlow * 2.0;
       ctx.strokeStyle = borderColor;
       ctx.shadowBlur = 5 + Math.abs(a.charge) * 2 + a.edgeGlow * 12;
       ctx.shadowColor = borderColor;
@@ -1727,7 +1730,7 @@ function instalarNucleosIAH() {
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · 5 ondas interactuando con bordes de iones periódicos";
+    q("iahMatterStatus").textContent = "Motor activo · 7 ondas interactuando con bordes de iones periódicos";
     activateCore(4);
     requestAnimationFrame(loop);
   }
@@ -1749,7 +1752,7 @@ function instalarNucleosIAH() {
     drawMatter(0);
     analyzeMatter();
     q("iahHypothesis").textContent = "Sistema reiniciado";
-    q("iahMatterStatus").textContent = "5 ondas y núcleos reiniciados y preparados";
+    q("iahMatterStatus").textContent = "7 ondas y núcleos reiniciados y preparados";
     mState.activeCores = 0;
     q("iahActive").textContent = "0";
   }

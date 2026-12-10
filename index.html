@@ -1018,8 +1018,7 @@ window.IAH_SONIDO = (() => {
   return `${NOTE_NAMES[normalized]}${octave}`;
  }
 
- // Suena según la longitud del borde (perímetro en px) y la carga eléctrica (charge) del ion
- function playEdgeLengthSound({ scaleKey = "pentatonic", perimeterPx = 40, waveIndex = 0, charge = 0, velocity = 1 }){
+ function playEdgeLengthSound({ scaleKey = "pentatonic", perimeterPx = 40, waveIndex = 0, charge = 0, atomicNumber = 1, velocity = 1 }){
   if(!isEnabled()) return null;
   const musicEl = document.getElementById("iahWaveMusicToggle");
   if(musicEl && !musicEl.checked) return null;
@@ -1032,16 +1031,16 @@ window.IAH_SONIDO = (() => {
   const intervals = scaleObj.intervals;
 
   const clampedLen = Math.max(20, Math.min(140, Number(perimeterPx) || 40));
-  const lengthRatio = (clampedLen - 20) / 120; // 0 = borde corto, 1 = borde largo
+  const lengthRatio = (clampedLen - 20) / 120;
   const reversedIdx = Math.round((1 - lengthRatio) * (intervals.length - 1));
   const safeIdx = Math.max(0, Math.min(intervals.length - 1, reversedIdx));
 
   const q = Math.max(-3, Math.min(3, Math.round(Number(charge) || 0)));
   const absQ = Math.abs(q);
-  // Carga positiva baja ligeramente el registro; carga negativa lo sube; 0 queda neutro
+  const zOffset = ((Math.abs(Math.round(Number(atomicNumber) || 1)) - 1) % 5) - 2;
   const chargeShift = q * 2;
   const waveShift = waveIndex === 1 ? 4 : (waveIndex === 2 ? 7 : 0);
-  const semitone = intervals[safeIdx] + chargeShift + waveShift;
+  const semitone = intervals[safeIdx] + chargeShift + waveShift + zOffset;
   const freq = semitoneToFreq(semitone, 261.63);
   const noteName = semitoneToNoteName(semitone);
 
@@ -1189,7 +1188,7 @@ if(document.readyState !== "loading"){
 
 <script>
 /* =========================================================
-   IAH ∞ — MOTOR DE NÚCLEOS, CARGAS VARIADAS Y BORDES SONOROS
+   IAH ∞ — MOTOR DE NÚCLEOS, TABLA PERIÓDICA Y BORDES SONOROS
 ========================================================= */
 function instalarNucleosIAH() {
   if (document.getElementById("IAH_MATERIA_ENGINE")) return;
@@ -1235,8 +1234,8 @@ function instalarNucleosIAH() {
   const panel = document.createElement("section");
   panel.id = "IAH_MATERIA_ENGINE";
   panel.innerHTML = `
-    <h2>⚛ IAH ∞ · APERTURA DE NÚCLEOS · CARGAS + FORMAS + BORDES</h2>
-    <p style="text-align:center;font-size:12px;color:#9bacc7">Iones con cargas (+3 a −3) y distintas formas: cada borde suena según su longitud y carga al tocar una onda</p>
+    <h2>⚛ IAH ∞ · APERTURA DE NÚCLEOS · ELEMENTOS PERIÓDICOS + BORDES</h2>
+    <p style="text-align:center;font-size:12px;color:#9bacc7">Cada ion lleva su fórmula de la tabla periódica (Na⁺, Cl⁻, Ca²⁺, O²⁻, N³⁻, He...) y suena según borde, carga y elemento</p>
     <canvas id="iahMatterCanvas"></canvas>
     <div class="status" id="iahMatterStatus">Núcleos preparados · Activa materia o pulsa "Abrir núcleo ilógico"</div>
     <div class="controls">
@@ -1267,10 +1266,10 @@ function instalarNucleosIAH() {
       <input id="iahForce" type="range" min="0.1" max="3" step="0.1" value="1">
     </div>
     <div class="metrics">
-      <div class="metric">CARGAS Y FORMAS<strong id="iahParticles">0</strong></div>
+      <div class="metric">IONES PERIÓDICOS<strong id="iahParticles">0</strong></div>
       <div class="metric">BORDES TOCADOS<strong id="iahNotesCount">0</strong></div>
       <div class="metric">COHERENCIA<strong id="iahCoherence">0%</strong></div>
-      <div class="metric">CARGA / BORDE / NOTA<strong id="iahActive">0</strong></div>
+      <div class="metric">FÓRMULA / BORDE / NOTA<strong id="iahActive">0</strong></div>
     </div>
     <div class="status" id="iahHypothesis">Sin hipótesis exploradas</div>
   `;
@@ -1302,6 +1301,46 @@ function instalarNucleosIAH() {
     { key: "star4",    label: "Estrella-4" }
   ];
 
+  // Catálogo periódico por carga eléctrica
+  const PERIODIC_BY_CHARGE = {
+    3: [
+      { symbol: "Al", formula: "Al³⁺", z: 13, name: "Aluminio" },
+      { symbol: "Fe", formula: "Fe³⁺", z: 26, name: "Hierro" },
+      { symbol: "B",  formula: "B³⁺",  z: 5,  name: "Boro" }
+    ],
+    2: [
+      { symbol: "Mg", formula: "Mg²⁺", z: 12, name: "Magnesio" },
+      { symbol: "Ca", formula: "Ca²⁺", z: 20, name: "Calcio" },
+      { symbol: "Cu", formula: "Cu²⁺", z: 29, name: "Cobre" }
+    ],
+    1: [
+      { symbol: "H",  formula: "H⁺",   z: 1,  name: "Hidrógeno" },
+      { symbol: "Li", formula: "Li⁺",  z: 3,  name: "Litio" },
+      { symbol: "Na", formula: "Na⁺",  z: 11, name: "Sodio" },
+      { symbol: "K",  formula: "K⁺",   z: 19, name: "Potasio" }
+    ],
+    0: [
+      { symbol: "He", formula: "He",   z: 2,  name: "Helio" },
+      { symbol: "Ne", formula: "Ne",   z: 10, name: "Neón" },
+      { symbol: "Ar", formula: "Ar",   z: 18, name: "Argón" }
+    ],
+    "-1": [
+      { symbol: "F",  formula: "F⁻",   z: 9,  name: "Flúor" },
+      { symbol: "Cl", formula: "Cl⁻",  z: 17, name: "Cloro" },
+      { symbol: "Br", formula: "Br⁻",  z: 35, name: "Bromo" },
+      { symbol: "I",  formula: "I⁻",   z: 53, name: "Yodo" }
+    ],
+    "-2": [
+      { symbol: "O",  formula: "O²⁻",  z: 8,  name: "Oxígeno" },
+      { symbol: "S",  formula: "S²⁻",  z: 16, name: "Azufre" },
+      { symbol: "Se", formula: "Se²⁻", z: 34, name: "Selenio" }
+    ],
+    "-3": [
+      { symbol: "N",  formula: "N³⁻",  z: 7,  name: "Nitrógeno" },
+      { symbol: "P",  formula: "P³⁻",  z: 15, name: "Fósforo" }
+    ]
+  };
+
   const CHARGE_POOL = [3, 2, 1, 0, -1, -2, -3];
 
   const WAVE_LAYERS = [
@@ -1317,8 +1356,9 @@ function instalarNucleosIAH() {
     lastTime: 0, width: 0, height: 0
   };
 
-  function formatCharge(q){
-    return q > 0 ? `+${q}` : `${q}`;
+  function pickElementForCharge(charge, idx){
+    const list = PERIODIC_BY_CHARGE[String(charge)] || PERIODIC_BY_CHARGE["0"];
+    return list[idx % list.length];
   }
 
   function getChargePalette(q){
@@ -1398,15 +1438,20 @@ function instalarNucleosIAH() {
     for (let i = 0; i < count; i++) {
       const shapeObj = SHAPES[i % SHAPES.length];
       const charge = CHARGE_POOL[(i * 3 + Math.floor(Math.random() * CHARGE_POOL.length)) % CHARGE_POOL.length];
-      const size = 6.5 + (i % 4) * 2.2;
+      const el = pickElementForCharge(charge, i);
+      const size = 9 + (i % 3) * 2.2;
       const ion = {
         id: i,
         shape: shapeObj.key,
         shapeLabel: shapeObj.label,
         charge,
+        symbol: el.symbol,
+        formula: el.formula,
+        atomicNumber: el.z,
+        elementName: el.name,
         size,
         rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.035,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
         x: Math.random() * mState.width,
         y: Math.random() * mState.height,
         vx: (Math.random() - 0.5) * 1.2,
@@ -1420,7 +1465,7 @@ function instalarNucleosIAH() {
       ion.edgeLength = computeEdgeLength(ion);
       mState.particles.push(ion);
     }
-    q("iahParticles").textContent = `${count} (+3..−3)`;
+    q("iahParticles").textContent = `${count} elementos`;
   }
 
   function updateLabels() {
@@ -1441,11 +1486,11 @@ function instalarNucleosIAH() {
   function openIllogicalCore() {
     mState.hypothesis++;
     const hypotheses = [
-      { name: "Resonancia de cargas", frequency: 1.4, coupling: 1.2, amplitude: 0.95 },
-      { name: "Dipolos y formas", frequency: 2.8, coupling: 1.8, amplitude: 0.8 },
-      { name: "Dispersión cargada", frequency: 4.5, coupling: 0.4, amplitude: 1.2 },
-      { name: "Oscilación poligonal", frequency: 6.2, coupling: 0.9, amplitude: 1.45 },
-      { name: "Equilibrio electro-ondulatorio", frequency: 0.8, coupling: 1.5, amplitude: 0.7 }
+      { name: "Resonancia de enlaces iónicos", frequency: 1.4, coupling: 1.2, amplitude: 0.95 },
+      { name: "Agrupación periódica", frequency: 2.8, coupling: 1.8, amplitude: 0.8 },
+      { name: "Dispersión atómica", frequency: 4.5, coupling: 0.4, amplitude: 1.2 },
+      { name: "Oscilación de valencias", frequency: 6.2, coupling: 0.9, amplitude: 1.45 },
+      { name: "Equilibrio químico-ondulatorio", frequency: 0.8, coupling: 1.5, amplitude: 0.7 }
     ];
     const selected = hypotheses[Math.floor(Math.random() * hypotheses.length)];
     mState.frequency = selected.frequency;
@@ -1457,7 +1502,7 @@ function instalarNucleosIAH() {
     q("iahFreqValue").textContent = mState.frequency.toFixed(1);
     q("iahForceValue").textContent = mState.interaction.toFixed(1);
     q("iahHypothesis").textContent = "HIPÓTESIS " + mState.hypothesis + " · " + selected.name;
-    q("iahMatterStatus").textContent = "Núcleo ilógico modulando ondas sobre iones de distinta carga";
+    q("iahMatterStatus").textContent = "Núcleo ilógico modulando ondas sobre iones periódicos";
     activateCore(2);
     return selected;
   }
@@ -1468,7 +1513,7 @@ function instalarNucleosIAH() {
       ion.hitCooldown = 0;
       ion.vy += (Math.random() - 0.5) * 2.2 * (1 + Math.abs(ion.charge) * 0.15);
     }
-    q("iahMatterStatus").textContent = "Pulso triple de ondas lanzado sobre iones (+3 a −3)";
+    q("iahMatterStatus").textContent = "Pulso triple de ondas lanzado sobre los iones periódicos";
     if (!mState.running) start();
   }
 
@@ -1501,8 +1546,7 @@ function instalarNucleosIAH() {
         const dx = b.x - a.x, dy = b.y - a.y;
         const dist = Math.sqrt(dx * dx + dy * dy + 0.01);
         const qProduct = a.charge * b.charge;
-        // qProduct > 0 repele; qProduct < 0 atrae proporcional a su magnitud
-        let force = mState.interaction * mState.coupling * qProduct * (dist - 52) * 0.00028;
+        let force = mState.interaction * mState.coupling * qProduct * (dist - 54) * 0.00028;
         force = Math.max(-0.035, Math.min(0.035, force));
         const fx = force * dx / dist, fy = force * dy / dist;
         a.fx += fx; a.fy += fy;
@@ -1530,12 +1574,13 @@ function instalarNucleosIAH() {
             perimeterPx: ion.edgeLength,
             waveIndex: layer.id,
             charge: ion.charge,
+            atomicNumber: ion.atomicNumber,
             velocity: Math.hypot(ion.vx, ion.vy) + mState.frequency * 0.25
           });
 
           if (res){
             mState.notesPlayed++;
-            mState.lastSummary = `${res.noteName} · q:${formatCharge(res.charge)} · ${res.lengthPx}px (${ion.shapeLabel})`;
+            mState.lastSummary = `${res.noteName} · ${ion.formula} · ${res.lengthPx}px (${ion.shapeLabel})`;
             q("iahNotesCount").textContent = String(mState.notesPlayed);
             q("iahActive").textContent = mState.lastSummary;
             mState.ripples.push({
@@ -1646,10 +1691,10 @@ function instalarNucleosIAH() {
       ctx.stroke();
 
       ctx.fillStyle = "#eef5ff";
-      ctx.font = "bold 9px system-ui,sans-serif";
+      ctx.font = "bold 9.5px system-ui,sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(formatCharge(a.charge), 0, 0.5);
+      ctx.fillText(a.formula, 0, 0.5);
       ctx.restore();
     }
   }
@@ -1676,7 +1721,7 @@ function instalarNucleosIAH() {
     window.IAH_SONIDO?.setVolume(Number(document.getElementById("synthVol")?.value || 0.35) || 0.35);
     mState.running = true;
     mState.lastTime = 0;
-    q("iahMatterStatus").textContent = "Motor activo · Ondas tocando bordes de iones cargados (+3 a −3)";
+    q("iahMatterStatus").textContent = "Motor activo · Ondas tocando bordes de iones con fórmula periódica";
     activateCore(4);
     requestAnimationFrame(loop);
   }
